@@ -1,0 +1,147 @@
+{
+  "id": "water_supply",
+  "name": "Cấp nước – Tiêu chuẩn",
+  "name_en": "Water Supply – Standard",
+  "version": "1.0",
+  "description": "Template cho tuyến ống cấp nước, mặt cắt dọc ống áp lực",
+
+  "drawing": {
+    "paper": "A3",
+    "orientation": "landscape",
+    "horizontal_scale": 1000,
+    "vertical_scale": 100,
+    "interpolation_step_m": 5,
+    "slope_unit": "permille",
+    "slope_warning_threshold": 30,
+    "table_rows": ["station_label","ground_elev","design_elev","cover_depth","groundwater_elev","pipe_diameter","pressure_zone"],
+    "table_row_labels": ["Lý trình","Cao độ mặt đất (m)","Tâm ống (m)","Cover (m)","M.N ngầm (m)","Đường kính (mm)","Vùng áp lực"],
+    "bilingual": false
+  },
+
+  "layers": {
+    "ALIGNMENT_CENTERLINE": { "color": 5,  "lineweight": 35, "linetype": "CENTER2",   "description": "Tim tuyến ống cấp nước" },
+    "ALIGNMENT_STATION":    { "color": 5,  "lineweight": 18, "linetype": "CONTINUOUS","description": "Tick lý trình" },
+    "PROFILE_GROUND":       { "color": 3,  "lineweight": 25, "linetype": "CONTINUOUS","description": "Đường mặt đất" },
+    "PROFILE_DESIGN":       { "color": 5,  "lineweight": 60, "linetype": "CONTINUOUS","description": "Tâm ống cấp nước" },
+    "PROFILE_FOUNDATION":   { "color": 6,  "lineweight": 25, "linetype": "DASHED2",   "description": "Đáy ống" },
+    "PROFILE_GW":           { "color": 4,  "lineweight": 18, "linetype": "HIDDEN2",   "description": "Mực nước ngầm" },
+    "PROFILE_PIPE_CROWN":   { "color": 5,  "lineweight": 18, "linetype": "PHANTOM2",  "description": "Đỉnh ống" },
+    "PROFILE_GRID":         { "color": 8,  "lineweight":  9, "linetype": "CONTINUOUS","description": "Lưới" },
+    "PROFILE_TEXT":         { "color": 7,  "lineweight": 18, "linetype": "CONTINUOUS","description": "Text nhãn" },
+    "PROFILE_DIM":          { "color": 3,  "lineweight": 18, "linetype": "CONTINUOUS","description": "Dimension" },
+    "PROFILE_SLOPE_LABEL":  { "color": 3,  "lineweight": 18, "linetype": "CONTINUOUS","description": "Nhãn độ dốc" },
+    "STRUCT_MANHOLE":       { "color": 5,  "lineweight": 35, "linetype": "CONTINUOUS","description": "Van / Tee / Phụ kiện" },
+    "STRUCT_PIPE":          { "color": 5,  "lineweight": 50, "linetype": "CONTINUOUS","description": "Đoạn ống" },
+    "STRUCT_CROSSING":      { "color": 2,  "lineweight": 18, "linetype": "PHANTOM2",  "description": "Giao cắt" },
+    "STRUCT_HATCH":         { "color": 6,  "lineweight":  9, "linetype": "CONTINUOUS","description": "Ký hiệu vật liệu" },
+    "TABLE_BORDER":         { "color": 7,  "lineweight": 25, "linetype": "CONTINUOUS","description": "Khung bảng" },
+    "TABLE_TEXT":           { "color": 7,  "lineweight": 18, "linetype": "CONTINUOUS","description": "Text bảng" },
+    "TABLE_HEADER":         { "color": 5,  "lineweight": 35, "linetype": "CONTINUOUS","description": "Tiêu đề bảng" },
+    "TITLE_BLOCK":          { "color": 7,  "lineweight": 50, "linetype": "CONTINUOUS","description": "Khung tên" },
+    "TITLE_TEXT":           { "color": 3,  "lineweight": 25, "linetype": "CONTINUOUS","description": "Text khung tên" }
+  },
+
+  "text_styles": {
+    "INFRA_STANDARD": { "font": "romans.shx", "height": 0 },
+    "INFRA_TITLE":    { "font": "romand.shx", "height": 0 },
+    "INFRA_VIET":     { "font": "Arial",      "height": 0 }
+  },
+
+  "text_heights": {
+    "station_label": 2.0, "elev_label": 1.8, "slope_label": 1.8,
+    "struct_id": 2.0, "invert_elev": 1.5,
+    "table_header": 2.2, "table_data": 1.8,
+    "title_main": 5.0, "title_sub": 2.5, "title_info": 2.0
+  },
+
+  "blocks": {
+    "MANHOLE": {
+      "block_name": "VALVE_BOX",
+      "symbol_type": "diamond",
+      "size": 1.5,
+      "show_id": true,
+      "show_invert_elev": true,
+      "layer": "STRUCT_MANHOLE",
+      "text_layer": "PROFILE_TEXT"
+    },
+    "INSPECTION_PIT": {
+      "block_name": "AIR_VALVE",
+      "symbol_type": "triangle_up",
+      "size": 1.0,
+      "layer": "STRUCT_MANHOLE",
+      "text_layer": "PROFILE_TEXT"
+    },
+    "PIPE_ROUND": {
+      "block_name": "WATER_PIPE",
+      "symbol_type": "circle_pipe",
+      "scale_to_diameter": true,
+      "show_diameter": true,
+      "layer": "STRUCT_PIPE",
+      "text_layer": "PROFILE_TEXT"
+    },
+    "CROSSING_WATER": {
+      "block_name": "CROSS_W",
+      "symbol_type": "crossing_pipe",
+      "line_color": 5,
+      "layer": "STRUCT_CROSSING",
+      "text_layer": "PROFILE_TEXT"
+    },
+    "CROSSING_POWER": {
+      "block_name": "CROSS_E",
+      "symbol_type": "crossing_cable",
+      "line_color": 2,
+      "layer": "STRUCT_CROSSING",
+      "text_layer": "PROFILE_TEXT"
+    },
+    "CROSSING_OTHER": {
+      "block_name": "CROSS_X",
+      "symbol_type": "crossing_generic",
+      "line_color": 6,
+      "layer": "STRUCT_CROSSING",
+      "text_layer": "PROFILE_TEXT"
+    }
+  },
+
+  "block_name_map": {
+    "VAN_": "MANHOLE", "VALVE_": "MANHOLE", "TEE_": "MANHOLE",
+    "AIRV_": "INSPECTION_PIT",
+    "PIPE_": "PIPE_ROUND", "ONG_": "PIPE_ROUND"
+  },
+
+  "title_block": {
+    "position": "bottom_right",
+    "width": 180,
+    "height": 55,
+    "fields": [
+      { "key": "project_name",  "label": "Dự án",      "x": 5,   "y": 45, "height": 3.0 },
+      { "key": "drawing_title", "label": "Tên bản vẽ", "x": 5,   "y": 38, "height": 4.5 },
+      { "key": "scale",         "label": "Tỉ lệ",      "x": 5,   "y": 28, "height": 2.5 },
+      { "key": "designed_by",   "label": "Thiết kế",   "x": 5,   "y": 21, "height": 2.2 },
+      { "key": "checked_by",    "label": "Kiểm tra",   "x": 5,   "y": 15, "height": 2.2 },
+      { "key": "date",          "label": "Ngày",        "x": 5,   "y": 9,  "height": 2.2 },
+      { "key": "drawing_no",    "label": "Số BV",       "x": 120, "y": 9,  "height": 2.5 }
+    ]
+  },
+
+  "crossing_type_map": {
+    "WATER_PIPE": "CROSSING_WATER", "SEWER": "CROSSING_WATER",
+    "POWER_CABLE": "CROSSING_POWER", "TELECOM": "CROSSING_POWER",
+    "GAS": "CROSSING_OTHER", "OTHER": "CROSSING_OTHER"
+  },
+
+  "colors_pdf": {
+    "ground":     "#1DB896",
+    "design":     "#3A8FD4",
+    "foundation": "#185FA5",
+    "groundwater":"#1D9E75",
+    "manhole":    "#3A8FD4",
+    "pipe":       "#3A8FD4",
+    "crossing":   "#E8C23A",
+    "slope_ok":   "#3A8FD4",
+    "slope_warn": "#E8C23A",
+    "grid":       "#D3D1C7",
+    "text":       "#2C2C2A",
+    "table_hdr":  "#185FA5",
+    "table_bg":   "#E6F1FB"
+  }
+}

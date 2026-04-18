@@ -1,0 +1,3028 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>InfraProfile AI – Phase 3</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;600;700;800&family=Inter:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0B0C10;--bg2:#13151B;--bg3:#1A1D25;--bg4:#21242E;--bg5:#282C38;
+  --border:#252830;--border2:#303542;--border3:#3D4255;
+  --teal:#18C99A;--teal2:#0F8F6E;--teal-dim:#0A3328;--teal-glow:rgba(24,201,154,.12);
+  --orange:#E96830;--orange-dim:#4E2010;
+  --purple:#8B7FE8;--purple-dim:#2C2860;
+  --blue:#4A9EE8;--blue-dim:#1A3C60;
+  --amber:#E8C240;--amber-dim:#4A3A08;
+  --red:#E84A4A;--green:#18C99A;
+  --text:#ECEAE2;--text2:#A8A49C;--text3:#636068;--text4:#3E3C42;
+  --radius:7px;--radius2:11px;--radius3:15px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:13px;min-height:100vh;overflow:hidden}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ── App shell ── */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── Topbar ── */
+.topbar{height:46px;display:flex;align-items:center;padding:0 18px;gap:14px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;z-index:60}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-mark{width:28px;height:28px;background:linear-gradient(135deg,var(--teal2),var(--teal));border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-text{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text)}
+.logo-phase{font-size:10px;font-weight:600;color:var(--teal);background:var(--teal-dim);border:1px solid rgba(24,201,154,.2);padding:2px 8px;border-radius:20px;letter-spacing:.02em}
+.topbar-mid{flex:1;display:flex;align-items:center;gap:8px}
+.mode-btn{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);transition:all .15s}
+.mode-btn:hover{color:var(--text2);border-color:var(--border3)}
+.mode-btn.active{background:var(--teal-dim);border-color:var(--teal);color:var(--teal)}
+.topbar-right{display:flex;align-items:center;gap:6px}
+
+/* ── Layout ── */
+.body{display:flex;flex:1;overflow:hidden}
+
+/* ── Left panel ── */
+.lpanel{width:280px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:width .2s}
+.lpanel.collapsed{width:0}
+.lpanel-scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.sec{padding:13px 13px 10px;border-bottom:1px solid var(--border)}
+.sec-lbl{font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.sec-lbl .badge{font-size:9px;font-weight:600;padding:1px 5px;border-radius:3px;background:var(--teal-dim);color:var(--teal)}
+
+/* ── Drop zones ── */
+.dz{border:1.5px dashed var(--border2);border-radius:10px;padding:14px 12px;text-align:center;cursor:pointer;transition:all .18s;background:var(--bg3);position:relative}
+.dz:hover,.dz.over{border-color:var(--teal);background:var(--teal-dim)}
+.dz-ico{margin:0 auto 7px;opacity:.4;display:block;transition:opacity .15s}
+.dz:hover .dz-ico,.dz.over .dz-ico{opacity:1}
+.dz-title{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:2px}
+.dz-sub{font-size:10px;color:var(--text3)}
+.dz-done{display:none;align-items:center;gap:7px;padding:8px 10px;background:var(--teal-dim);border-radius:7px;border:1px solid rgba(24,201,154,.2)}
+.dz-done.show{display:flex}
+.dz-done-ico{width:16px;height:16px;color:var(--teal);flex-shrink:0}
+.dz-done-name{font-size:11px;color:var(--teal);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dz-done-x{font-size:14px;color:var(--text3);cursor:pointer;line-height:1}
+.dz-done-x:hover{color:var(--red)}
+input[type=file]{display:none}
+
+/* ── CAD workflow panels ── */
+.step-list{display:flex;flex-direction:column;gap:4px}
+.step{display:flex;align-items:flex-start;gap:9px;padding:8px 9px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;transition:all .15s}
+.step:hover{border-color:var(--border3)}
+.step.active{border-color:var(--teal);background:var(--teal-dim)}
+.step.done{border-color:rgba(24,201,154,.3)}
+.step.disabled{opacity:.4;cursor:not-allowed}
+.step-num{width:18px;height:18px;border-radius:50%;background:var(--bg4);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--text3);flex-shrink:0;margin-top:1px}
+.step.active .step-num{background:var(--teal);border-color:var(--teal);color:#000}
+.step.done .step-num{background:var(--teal-dim);border-color:var(--teal);color:var(--teal)}
+.step-info{flex:1;min-width:0}
+.step-title{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:2px}
+.step.active .step-title{color:var(--teal)}
+.step-desc{font-size:10px;color:var(--text3);line-height:1.4}
+
+/* ── Alignment selector ── */
+.cand-list{display:flex;flex-direction:column;gap:4px}
+.cand{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;transition:all .15s}
+.cand:hover{border-color:var(--border3)}
+.cand.sel{border-color:var(--teal);background:var(--teal-dim)}
+.cand-layer{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cand.sel .cand-layer{color:var(--teal)}
+.cand-len{font-size:10px;color:var(--text3);white-space:nowrap}
+.cand-score{font-size:9px;font-weight:600;padding:1px 5px;border-radius:3px}
+.score-hi{background:var(--teal-dim);color:var(--teal)}
+.score-lo{background:var(--bg4);color:var(--text3)}
+
+/* ── Config rows ── */
+.cfg{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:8px}
+.cfg-lbl{font-size:11px;color:var(--text2);flex:1}
+.cfg-val{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:3px 7px;font-size:11px;color:var(--text);font-family:'JetBrains Mono',monospace;width:90px}
+.cfg-val:focus{outline:none;border-color:var(--teal)}
+select.cfg-val{cursor:pointer}
+
+/* ── Stats ── */
+.kpi-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:6px}
+.kpi{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px 8px;text-align:center}
+.kpi-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;color:var(--teal);line-height:1.1}
+.kpi-lbl{font-size:9px;color:var(--text3);margin-top:2px}
+.kpi.warn .kpi-val{color:var(--amber)}
+
+/* ── Layer tag ── */
+.layer-tags{display:flex;flex-wrap:wrap;gap:4px}
+.ltag{display:flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;font-size:9px;font-family:'JetBrains Mono',monospace;background:var(--bg4);border:1px solid var(--border);cursor:pointer;color:var(--text3);transition:all .12s}
+.ltag:hover{border-color:var(--border3);color:var(--text2)}
+.ltag.sel{background:var(--teal-dim);border-color:var(--teal);color:var(--teal)}
+.ltag-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);transition:all .14s;white-space:nowrap}
+.btn:hover{background:var(--bg4);color:var(--text);border-color:var(--border3)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn-primary{background:var(--teal2);border-color:var(--teal);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--teal);color:#000}
+.btn-amber{background:var(--amber-dim);border-color:var(--amber);color:var(--amber)}
+.btn-full{width:100%;justify-content:center}
+.btn-sm{padding:4px 9px;font-size:11px}
+.btn-xs{padding:3px 7px;font-size:10px}
+
+/* ── Content ── */
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:1px;padding:7px 14px 0;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.tab{padding:6px 12px;font-size:11px;font-weight:500;color:var(--text3);cursor:pointer;border-radius:5px 5px 0 0;border:1px solid transparent;border-bottom:none;margin-bottom:-1px;transition:all .14s;display:flex;align-items:center;gap:5px}
+.tab:hover{color:var(--text2)}
+.tab.active{background:var(--bg);color:var(--teal);border-color:var(--border);border-bottom-color:var(--bg)}
+.tab-badge{font-size:9px;padding:1px 4px;border-radius:3px;background:var(--teal-dim);color:var(--teal)}
+
+/* ── Canvas ── */
+.cv-bar{display:flex;align-items:center;gap:5px;padding:7px 12px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap}
+.ck{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text2);cursor:pointer;user-select:none;padding:3px 6px;border-radius:5px;border:1px solid transparent}
+.ck:hover{border-color:var(--border2)}
+.ck input{width:11px;height:11px;accent-color:var(--teal)}
+.vdiv{width:1px;height:14px;background:var(--border2);flex-shrink:0;margin:0 2px}
+.cv-wrap{flex:1;position:relative;overflow:hidden}
+canvas{display:block;cursor:crosshair}
+
+/* ── DXF Plan viewer ── */
+.plan-view{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.plan-canvas-wrap{flex:1;position:relative;overflow:hidden;background:var(--bg)}
+#planCanvas{display:block;cursor:crosshair}
+.plan-info{position:absolute;top:10px;right:10px;background:rgba(19,21,27,.9);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text2);pointer-events:none;backdrop-filter:blur(8px)}
+
+/* ── Tooltip ── */
+.tt{position:absolute;pointer-events:none;background:var(--bg3);border:1px solid var(--border3);border-radius:9px;padding:8px 12px;font-size:11px;z-index:100;display:none;min-width:165px;backdrop-filter:blur(8px)}
+.tt.show{display:block}
+.tt-st{font-size:10px;font-weight:700;color:var(--teal);margin-bottom:5px;font-family:'JetBrains Mono',monospace}
+.tt-row{display:flex;justify-content:space-between;gap:16px;margin:1.5px 0}
+.tt-k{color:var(--text3)}
+.tt-v{font-family:'JetBrains Mono',monospace;color:var(--text)}
+.tt-src{font-size:9px;color:var(--text3);margin-top:4px;padding-top:4px;border-top:1px solid var(--border)}
+
+/* ── Data table ── */
+.dt-wrap{overflow:auto;flex:1;padding:12px}
+.dt{width:100%;font-size:11px;border-collapse:collapse;font-family:'JetBrains Mono',monospace}
+.dt th{background:var(--bg3);color:var(--text3);font-weight:500;padding:5px 9px;text-align:right;position:sticky;top:0;white-space:nowrap;border-bottom:1px solid var(--border)}
+.dt th:first-child{text-align:left}
+.dt td{padding:3px 9px;text-align:right;border-bottom:1px solid rgba(37,40,48,.5)}
+.dt td:first-child{text-align:left;color:var(--teal)}
+.dt tr:hover td{background:var(--bg3)}
+.nv{color:var(--text4)}
+.src-cad{color:var(--amber);font-size:9px}
+.src-xls{color:var(--blue);font-size:9px}
+
+/* ── Entity table ── */
+.ent-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.ent-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center}
+.ent-val{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:500;color:var(--text);line-height:1.1}
+.ent-lbl{font-size:9px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+
+/* ── Toast / status ── */
+.sbar{display:flex;align-items:center;gap:10px;padding:5px 14px;background:var(--bg2);border-top:1px solid var(--border);font-size:10px;color:var(--text3);flex-shrink:0}
+.sdot{width:5px;height:5px;border-radius:50%;background:var(--teal);flex-shrink:0}
+.sdot.loading{background:var(--amber);animation:pulse .8s ease-in-out infinite}
+.sdot.error{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.cinfo{font-family:'JetBrains Mono',monospace;margin-left:auto;font-size:10px}
+.toasts{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:5px;z-index:999}
+.toast{padding:9px 14px;border-radius:8px;font-size:12px;font-weight:500;border-left:3px solid;animation:slin .2s ease;max-width:320px}
+.toast.success{background:var(--bg3);border-color:var(--teal);color:var(--teal)}
+.toast.error{background:var(--bg3);border-color:var(--red);color:var(--red)}
+.toast.info{background:var(--bg3);border-color:var(--blue);color:var(--blue)}
+.toast.warn{background:var(--bg3);border-color:var(--amber);color:var(--amber)}
+@keyframes slin{from{transform:translateX(110%);opacity:0}to{transform:none;opacity:1}}
+@keyframes slideIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+
+/* ── Empty state ── */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:12px;opacity:.45}
+.empty-t{font-family:'Syne',sans-serif;font-size:16px;color:var(--text2)}
+.empty-s{font-size:11px;color:var(--text3);text-align:center;max-width:280px;line-height:1.6}
+
+/* ── Overlay spinner ── */
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(11,12,16,.88);z-index:200;flex-direction:column;gap:14px}
+.spin{width:30px;height:30px;border:2px solid var(--border2);border-top-color:var(--teal);border-radius:50%;animation:sp .65s linear infinite}
+.ov-txt{font-size:12px;color:var(--text2)}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── Source badge ── */
+.src-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600}
+.src-badge.cad{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(232,194,64,.25)}
+.src-badge.excel{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(74,158,232,.25)}
+.src-badge.merge{background:var(--purple-dim);color:var(--purple);border:1px solid rgba(139,127,232,.25)}
+
+/* ── Pipeline progress ── */
+.pipeline{display:flex;align-items:center;gap:0;margin-bottom:10px}
+.pipe-step{flex:1;text-align:center;padding:6px 4px;font-size:9px;color:var(--text3);border-top:2px solid var(--border);transition:all .2s;position:relative}
+.pipe-step.done{color:var(--teal);border-color:var(--teal)}
+.pipe-step.active{color:var(--amber);border-color:var(--amber);font-weight:600}
+.pipe-step::before{content:'';position:absolute;top:-5px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:var(--bg);border:2px solid var(--border)}
+.pipe-step.done::before{background:var(--teal);border-color:var(--teal)}
+.pipe-step.active::before{background:var(--amber);border-color:var(--amber)}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <polyline points="1,11 4,7 7,9 10,5 15,6" stroke="#000" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="1" y1="13" x2="15" y2="13" stroke="#000" stroke-width="1.2" stroke-opacity=".5"/>
+      </svg>
+    </div>
+    <span class="logo-text">InfraProfile AI</span>
+    <span class="logo-phase">Phase 3</span>
+  </div>
+
+  <div class="topbar-mid">
+    <button class="mode-btn active" id="modeExcel" onclick="switchMode('excel',this)">
+      <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 4h4M4 6h4M4 8h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Excel → Profile
+    </button>
+    <button class="mode-btn" id="modeCAD" onclick="switchMode('cad',this)">
+      <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><polyline points="2,8 4,5 6,7 8,4 10,5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+      CAD → Profile
+    </button>
+    <button class="mode-btn" id="modeMerge" onclick="switchMode('merge',this)">
+      <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10V6h4M6 6V2h4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/></svg>
+      CAD + Excel Merge
+    </button>
+    <div style="font-size:10px;color:var(--text3);padding-left:8px" id="sourceLabel"></div>
+  </div>
+
+  <div class="topbar-right">
+    <button class="btn btn-sm" id="demoBtn" onclick="loadDemo()">Demo</button>
+    <button class="btn btn-sm btn-primary" id="processBtn" onclick="processActive()" disabled>Xử lý</button>
+  </div>
+</header>
+
+<div class="body">
+
+<!-- LEFT PANEL -->
+<aside class="lpanel" id="lpanel">
+  <div class="lpanel-scroll" id="lpanelScroll">
+
+    <!-- EXCEL MODE panel -->
+    <div id="panelExcel">
+      <div class="sec">
+        <div class="sec-lbl">File Excel</div>
+        <div class="dz" id="dzExcel" onclick="document.getElementById('fiExcel').click()"
+             ondragover="dzOv(event,'dzExcel')" ondragleave="dzLv('dzExcel')" ondrop="dzDp(event,'excel')">
+          <svg class="dz-ico" width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect x="3" y="6" width="26" height="22" rx="2.5" stroke="#A8A49C" stroke-width="1.2"/>
+            <path d="M10 13h12M10 17h8" stroke="#A8A49C" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M16 2v8M13 5l3-3 3 3" stroke="#18C99A" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="dz-title">Upload Excel (.xlsx)</div>
+          <div class="dz-sub">Sheet: alignment, structures, crossings, settings</div>
+        </div>
+        <div class="dz-done" id="doneExcel">
+          <svg class="dz-done-ico" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="dz-done-name" id="nameExcel"></span>
+          <span class="dz-done-x" onclick="clearFile('excel')">×</span>
+        </div>
+        <input type="file" id="fiExcel" accept=".xlsx,.xls" onchange="filePicked('excel',this)"/>
+      </div>
+    </div>
+
+    <!-- CAD MODE panel -->
+    <div id="panelCAD" style="display:none">
+      <!-- Upload DXF -->
+      <div class="sec">
+        <div class="sec-lbl">File DXF / DWG <span class="badge">Mặt bằng</span></div>
+        <div class="dz" id="dzDXF" onclick="document.getElementById('fiDXF').click()"
+             ondragover="dzOv(event,'dzDXF')" ondragleave="dzLv('dzDXF')" ondrop="dzDp(event,'dxf')">
+          <svg class="dz-ico" width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect x="3" y="3" width="26" height="26" rx="2.5" stroke="#A8A49C" stroke-width="1.2"/>
+            <polyline points="5,22 10,14 15,18 20,10 27,12" stroke="#18C99A" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="10" cy="14" r="1.5" fill="#E96830"/>
+            <circle cx="15" cy="18" r="1.5" fill="#E96830"/>
+            <circle cx="20" cy="10" r="1.5" fill="#E96830"/>
+          </svg>
+          <div class="dz-title">Upload DXF (.dxf)</div>
+          <div class="dz-sub">Mặt bằng tuyến với polyline + block hố ga</div>
+        </div>
+        <div class="dz-done" id="doneDXF">
+          <svg class="dz-done-ico" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="dz-done-name" id="nameDXF"></span>
+          <span class="dz-done-x" onclick="clearFile('dxf')">×</span>
+        </div>
+        <input type="file" id="fiDXF" accept=".dxf,.dwg" onchange="filePicked('dxf',this)"/>
+      </div>
+
+      <!-- Pipeline steps -->
+      <div class="sec" id="cadSteps" style="display:none">
+        <div class="sec-lbl">Pipeline CAD</div>
+        <div class="pipeline" id="pipelineBar">
+          <div class="pipe-step" id="ps1">Upload</div>
+          <div class="pipe-step" id="ps2">Inventory</div>
+          <div class="pipe-step" id="ps3">Alignment</div>
+          <div class="pipe-step" id="ps4">Chainage</div>
+          <div class="pipe-step" id="ps5">Profile</div>
+        </div>
+        <div class="step-list">
+          <div class="step done" id="step1">
+            <div class="step-num">✓</div>
+            <div class="step-info"><div class="step-title">Parse DXF</div><div class="step-desc" id="step1-desc">–</div></div>
+          </div>
+          <div class="step active" id="step2">
+            <div class="step-num">2</div>
+            <div class="step-info"><div class="step-title">Chọn tuyến alignment</div>
+              <div class="step-desc">Chọn polyline tuyến từ danh sách</div></div>
+          </div>
+          <div class="step disabled" id="step3">
+            <div class="step-num">3</div>
+            <div class="step-info"><div class="step-title">Cấu hình detection</div>
+              <div class="step-desc">Block map, buffer, layer filter</div></div>
+          </div>
+          <div class="step disabled" id="step4">
+            <div class="step-num">4</div>
+            <div class="step-info"><div class="step-title">Generate profile</div>
+              <div class="step-desc">Chainage + elevation extraction</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alignment candidates -->
+      <div class="sec" id="cadCandSec" style="display:none">
+        <div class="sec-lbl">Polyline candidates <span class="badge" id="candCount">0</span></div>
+        <div class="cand-list" id="candList"></div>
+        <div style="margin-top:8px;display:flex;gap:5px">
+          <button class="btn btn-sm btn-primary btn-full" id="confirmAlignBtn" onclick="confirmAlignment()" disabled>
+            Chọn tuyến này →
+          </button>
+        </div>
+      </div>
+
+      <!-- Layer info -->
+      <div class="sec" id="cadLayerSec" style="display:none">
+        <div class="sec-lbl">Layers trong file</div>
+        <div class="layer-tags" id="cadLayerTags"></div>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px">
+          <div class="cfg"><span class="cfg-lbl">Buffer (m)</span>
+            <input class="cfg-val" id="cfgBuffer" type="number" value="15" min="1" max="50"/></div>
+          <div class="cfg"><span class="cfg-lbl">Units/meter</span>
+            <input class="cfg-val" id="cfgUPM" type="number" value="1" min="0.001" step="0.001"/></div>
+          <div class="cfg"><span class="cfg-lbl">Start station</span>
+            <input class="cfg-val" id="cfgStartSt" type="number" value="0" min="0"/></div>
+        </div>
+      </div>
+
+      <!-- Entity stats -->
+      <div class="sec" id="cadEntitySec" style="display:none">
+        <div class="sec-lbl">Entities detected</div>
+        <div class="ent-grid" id="entGrid"></div>
+      </div>
+    </div>
+
+    <!-- MERGE MODE panel -->
+    <div id="panelMerge" style="display:none">
+      <div class="sec">
+        <div class="sec-lbl">DXF mặt bằng <span class="badge">Tuyến + Block</span></div>
+        <div class="dz" id="dzDXF2" onclick="document.getElementById('fiDXF2').click()"
+             ondragover="dzOv(event,'dzDXF2')" ondragleave="dzLv('dzDXF2')" ondrop="dzDp(event,'dxf2')">
+          <svg class="dz-ico" width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="2" stroke="#A8A49C" stroke-width="1.2"/>
+            <polyline points="4,20 8,12 13,16 18,9 24,11" stroke="#E96830" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+          </svg>
+          <div class="dz-title">Upload DXF</div>
+          <div class="dz-sub">Alignment + block hố ga</div>
+        </div>
+        <div class="dz-done" id="doneDXF2">
+          <svg class="dz-done-ico" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="dz-done-name" id="nameDXF2"></span>
+          <span class="dz-done-x" onclick="clearFile('dxf2')">×</span>
+        </div>
+        <input type="file" id="fiDXF2" accept=".dxf,.dwg" onchange="filePicked('dxf2',this)"/>
+      </div>
+      <div class="sec">
+        <div class="sec-lbl">Excel khảo sát <span class="badge">Cao độ</span></div>
+        <div class="dz" id="dzExcel2" onclick="document.getElementById('fiExcel2').click()"
+             ondragover="dzOv(event,'dzExcel2')" ondragleave="dzLv('dzExcel2')" ondrop="dzDp(event,'excel2')">
+          <svg class="dz-ico" width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="4" width="24" height="20" rx="2" stroke="#A8A49C" stroke-width="1.2"/>
+            <path d="M9 11h10M9 15h7" stroke="#A8A49C" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M14 1v7M12 3l2-2 2 2" stroke="#4A9EE8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="dz-title">Upload Excel survey</div>
+          <div class="dz-sub">Cao độ ghi đè / bổ sung từ CAD</div>
+        </div>
+        <div class="dz-done" id="doneDXF2X">
+          <svg class="dz-done-ico" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="dz-done-name" id="nameDXF2X"></span>
+          <span class="dz-done-x" onclick="clearFile('excel2')">×</span>
+        </div>
+        <input type="file" id="fiExcel2" accept=".xlsx,.xls" onchange="filePicked('excel2',this)"/>
+      </div>
+      <div class="sec" id="mergeInfoSec" style="display:none">
+        <div class="sec-lbl">Merge result</div>
+        <div id="mergeStats" style="font-size:10px;color:var(--text2);line-height:1.8"></div>
+      </div>
+    </div>
+
+    <!-- COMMON: settings + export (all modes) -->
+    <div class="sec">
+      <div class="sec-lbl">Cài đặt</div>
+      <div class="cfg"><span class="cfg-lbl">Template</span>
+        <select class="cfg-val" id="cfgTmpl">
+          <option value="drainage_standard">Thoát nước</option>
+          <option value="water_supply">Cấp nước</option>
+          <option value="road">Giao thông</option>
+          <option value="cable_underground">Cáp ngầm</option>
+        </select></div>
+      <div class="cfg"><span class="cfg-lbl">Tỉ lệ ngang</span>
+        <select class="cfg-val" id="cfgHS"><option value="500">1:500</option><option value="1000" selected>1:1000</option><option value="2000">1:2000</option></select></div>
+      <div class="cfg"><span class="cfg-lbl">Tỉ lệ dọc</span>
+        <select class="cfg-val" id="cfgVS"><option value="50">1:50</option><option value="100" selected>1:100</option><option value="200">1:200</option></select></div>
+      <div class="cfg"><span class="cfg-lbl">Nội suy (m)</span>
+        <select class="cfg-val" id="cfgIS"><option value="1">1m</option><option value="5" selected>5m</option><option value="10">10m</option></select></div>
+      <div class="cfg"><span class="cfg-lbl">Đơn vị dốc</span>
+        <select class="cfg-val" id="cfgSU"><option value="permille" selected>‰</option><option value="percent">%</option></select></div>
+    </div>
+
+    <!-- Stats (shown after profile loaded) -->
+    <div class="sec" id="kpiSec" style="display:none">
+      <div class="sec-lbl">Thống kê <span id="srcBadge"></span></div>
+      <div class="kpi-row" id="kpiRow"></div>
+    </div>
+
+    
+    <!-- Phase 4: Validation Panel (sidebar) -->
+    <div class="sec" id="val-sec" style="display:none">
+      <div class="sec-lbl" style="justify-content:space-between">Kiểm tra TCVN <span id="val-badge-count" style="display:none;background:var(--red-dim);color:var(--red);font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px"></span></div>
+      <button class="btn btn-full btn-sm" onclick="runValidation()">Chạy kiểm tra</button>
+      <div id="val-panel" style="margin-top:8px"></div>
+    </div>
+    
+    <!-- Phase 4.5: Volumes Panel (sidebar) -->
+    <div class="sec" id="vol-sec" style="display:none">
+      <div class="sec-lbl">Khối lượng &amp; Tiên lượng</div>
+      <div class="cfg"><span class="cfg-lbl">Đường kính</span>
+        <select class="sinput" id="vol-diam" style="width:80px">
+          <option value="300">D300</option><option value="400">D400</option>
+          <option value="500">D500</option><option value="600" selected>D600</option>
+          <option value="800">D800</option><option value="1000">D1000</option>
+        </select></div>
+      <div class="cfg"><span class="cfg-lbl">Loại đất</span>
+        <select class="sinput" id="vol-soil" style="width:80px">
+          <option value="firm">Cứng</option><option value="medium" selected>Vừa</option>
+          <option value="soft">Yếu</option><option value="loose">Rời</option>
+        </select></div>
+      <button class="btn btn-full btn-sm btn-amber" onclick="runVolumes()">Tính khối lượng</button>
+      <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px" id="vol-actions" style="display:none">
+        <button class="btn btn-full btn-sm" onclick="renderEarthwork();switchTab('earthwork',this)">Xem khối lượng đất</button>
+        <button class="btn btn-full btn-sm" onclick="renderBOQ();switchTab('boq',this)">Xem tiên lượng</button>
+        <button class="btn btn-full btn-sm" onclick="exportBOQExcel()">Xuất BOQ Excel</button>
+      </div>
+    </div>
+
+    <!-- Export -->
+    <div class="sec" id="exportSec" style="display:none">
+      <div class="sec-lbl">Xuất bản vẽ</div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <button class="btn btn-full btn-primary" onclick="xPDF()">
+          <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3 4.5h6M3 6.5h6M3 8.5h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Xuất PDF A3
+        </button>
+        <div style="display:flex;gap:5px;align-items:center;padding:0 2px">
+          <label style="font-size:10px;color:var(--text3);flex:1">Chia tờ mỗi:</label>
+          <select id="sheetLen" style="flex:0 0 80px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:3px 5px;border-radius:5px;font-size:10px">
+            <option value="">Không chia</option>
+            <option value="100">100m</option>
+            <option value="200">200m</option>
+            <option value="300">300m</option>
+            <option value="500">500m</option>
+          </select>
+        </div>
+        <button class="btn btn-full" onclick="xDXF()">
+          <svg width="12" height="12" viewBox="0 0 12 12"><polyline points="1,9 3,5.5 5.5,7.5 8,4 11,5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/><rect x="1" y="1" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          Xuất DXF AutoCAD
+        </button>
+        <button class="btn btn-full btn-sm" onclick="xCSV()">Xuất CSV báo cáo</button>
+        <button class="btn btn-full btn-sm" onclick="xReportXlsx()" style="margin-top:4px">📊 Xuất báo cáo Excel (nhiều sheet)</button>
+        <button class="btn btn-full btn-sm" onclick="xAutoDesign()" style="margin-top:8px;background:var(--amber-dim,#3a3520);color:#E8C240">✨ Tự thiết kế từ chiều sâu</button>
+        <button class="btn btn-full btn-sm" onclick="xHydraulics()" style="margin-top:4px;background:var(--purple-dim);color:var(--purple)">💧 Tính thủy lực Manning</button>
+        <button class="btn btn-full btn-sm" onclick="xShareLink()" style="background:var(--teal-dim);color:var(--teal)">🔗 Tạo link chia sẻ</button>
+        <button class="btn btn-full btn-sm" onclick="xSaveProject()" style="margin-top:8px">💾 Lưu dự án (.ipj)</button>
+        <button class="btn btn-full btn-sm" onclick="document.getElementById('ipjLoad').click()">📂 Mở dự án (.ipj)</button>
+        <input id="ipjLoad" type="file" accept=".ipj,.json" style="display:none" onchange="xLoadProject(this.files[0])"/>
+        <div style="display:flex;gap:4px;margin-top:8px">
+          <button class="btn btn-sm" style="flex:1" onclick="xUndo()" title="Hoàn tác (Ctrl+Z)">↩️ Hoàn tác</button>
+          <button class="btn btn-sm" style="flex:1" onclick="xRedo()" title="Làm lại (Ctrl+Y)">↪️ Làm lại</button>
+        </div>
+        <button class="btn btn-full btn-sm" onclick="xPasteTable()" style="margin-top:4px">📋 Dán bảng từ Excel</button>
+        <button class="btn btn-full btn-sm" onclick="document.getElementById('ipjCompare').click()">🔀 So sánh với trắc dọc khác</button>
+        <input id="ipjCompare" type="file" accept=".ipj,.json" style="display:none" onchange="xLoadCompare(this.files[0])"/>
+        <button class="btn btn-full btn-sm" onclick="xManholeAdvisor()" style="margin-top:4px">🕳️ Đề xuất vị trí hố ga</button>
+        <button class="btn btn-full btn-sm" onclick="xRainfallSizer()" style="margin-top:4px">🌧️ Tính dòng chảy + chọn ống</button>
+      </div>
+    </div>
+
+  </div>
+</aside>
+
+<!-- CONTENT -->
+<main class="content" id="contentArea">
+
+  <!-- Empty state -->
+  <div class="empty" id="emptyState">
+    <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+      <rect x="6" y="10" width="48" height="38" rx="4" stroke="#636068" stroke-width="1.3"/>
+      <polyline points="6,28 16,18 24,24 34,14 54,18" stroke="#18C99A" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="16" cy="18" r="2" fill="#E96830"/>
+      <circle cx="24" cy="24" r="2" fill="#E96830"/>
+      <circle cx="34" cy="14" r="2" fill="#E96830"/>
+    </svg>
+    <div class="empty-t">Chưa có dữ liệu</div>
+    <div class="empty-s">Chọn chế độ nhập dữ liệu (Excel / CAD / Merge) ở thanh trên, hoặc bấm <strong>Demo</strong></div>
+  </div>
+
+  <!-- Profile view (shown after profile loaded) -->
+  <div id="profileView" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+    <div class="tabs">
+      <div class="tab active" data-tab="profile" onclick="goTab('profile',this)">
+        <svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1,8 3.5,5 5.5,6.5 7.5,3 10,4" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+        Trắc dọc
+      </div>
+      <div class="tab" data-tab="plan" onclick="goTab('plan',this)" id="tabPlan" style="display:none">
+        <svg width="11" height="11" viewBox="0 0 11 11"><rect x="1" y="1" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="4" cy="4" r="1" fill="currentColor"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+        Mặt bằng CAD
+      </div>
+      <div class="tab" data-tab="table" onclick="goTab('table',this)">Bảng số liệu</div>
+      <div class="tab" data-tab="structs" onclick="goTab('structs',this)">
+        <div class="tab" data-tab="earthwork" onclick="switchTab('earthwork',this);renderEarthwork()">Khối lượng đất</div>
+        <div class="tab" data-tab="boq" onclick="switchTab('boq',this);renderBOQ()">Tiên lượng BOQ</div>
+        <div class="tab" data-tab="validation" onclick="switchTab('validation',this);renderValidation()">Kiểm tra TCVN</div>
+        Cấu kiện
+        <span class="tab-badge" id="structBadge">0</span>
+      </div>
+    </div>
+
+    <!-- Profile canvas tab -->
+    <div id="tabProfile" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+      <div class="cv-bar">
+        <button class="btn btn-sm" onclick="zi()">＋</button>
+        <button class="btn btn-sm" onclick="zo()">−</button>
+        <button class="btn btn-sm" onclick="zr()">↺</button>
+        <div class="vdiv"></div>
+        <label class="ck"><input type="checkbox" id="cGround" checked onchange="draw()"> Mặt đất</label>
+        <label class="ck"><input type="checkbox" id="cDesign" checked onchange="draw()"> Thiết kế</label>
+        <label class="ck"><input type="checkbox" id="cGW" checked onchange="draw()"> M.N ngầm</label>
+        <label class="ck"><input type="checkbox" id="cFound" checked onchange="draw()"> Đáy móng</label>
+        <label class="ck"><input type="checkbox" id="cSlope" checked onchange="draw()"> Độ dốc</label>
+        <label class="ck"><input type="checkbox" id="cStruct" checked onchange="draw()"> Cấu kiện</label>
+        <label class="ck"><input type="checkbox" id="cCross" checked onchange="draw()"> Giao cắt</label>
+        <div class="vdiv"></div>
+        <span style="font-size:10px;color:var(--text3)" id="profileSourceInfo"></span>
+      </div>
+      <div class="cv-wrap" id="cvwrap">
+        <canvas id="cv"></canvas>
+        <div class="tt" id="tt"></div>
+      </div>
+    </div>
+
+    <!-- Plan canvas tab (CAD mode) -->
+    <div id="tabPlan" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div class="plan-view">
+        <div class="cv-bar">
+          <button class="btn btn-sm" onclick="pzi()">＋</button>
+          <button class="btn btn-sm" onclick="pzo()">−</button>
+          <button class="btn btn-sm" onclick="pzr()">↺ Fit</button>
+          <div class="vdiv"></div>
+          <label class="ck"><input type="checkbox" id="pShowAlign" checked onchange="drawPlan()"> Tuyến</label>
+          <label class="ck"><input type="checkbox" id="pShowBlocks" checked onchange="drawPlan()"> Hố ga</label>
+          <label class="ck"><input type="checkbox" id="pShowCross" checked onchange="drawPlan()"> Giao cắt</label>
+          <label class="ck"><input type="checkbox" id="pShowTexts" onchange="drawPlan()"> Text</label>
+        </div>
+        <div class="plan-canvas-wrap" id="planWrap">
+          <canvas id="planCanvas"></canvas>
+          <div class="plan-info" id="planInfo">Mặt bằng CAD</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data table tab -->
+    <div id="tabTable" style="display:none;flex:1;overflow:hidden">
+      <div class="dt-wrap">
+        <table class="dt"><thead><tr id="dtHead"></tr></thead><tbody id="dtBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Structures tab -->
+    <div id="tabStructs" style="display:none;flex:1;overflow-y:auto;padding:12px">
+      <div id="structsContent"></div>
+    </div>
+  
+    <!-- Earthwork tab -->
+    <div id="tab-earthwork" style="display:none;flex:1;overflow-y:auto;padding:12px">
+      <div id="ew-panel"><div class="empty" style="min-height:200px"><div class="empty-t">Bấm "Tính khối lượng" để tính</div></div></div>
+    </div>
+    <!-- BOQ tab -->
+    <div id="tab-boq" style="display:none;flex:1;overflow-y:auto;padding:12px">
+      <div id="boq-panel"><div class="empty" style="min-height:200px"><div class="empty-t">Bấm "Tính khối lượng" để tạo BOQ</div></div></div>
+    </div>
+    <!-- Validation tab -->
+    <div id="tab-validation" style="display:none;flex:1;overflow-y:auto;padding:12px">
+      <div style="margin-bottom:10px;display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--text3)" id="val-std-name-inline"></span>
+        <div style="flex:1"></div>
+        <button class="btn btn-sm btn-primary" onclick="runValidation()">Chạy kiểm tra TCVN</button>
+      </div>
+      <div id="val-panel-inline"></div>
+    </div>
+
+    </div>
+
+</main>
+</div>
+
+<div class="sbar">
+  <div class="sdot" id="sdot"></div>
+  <span id="stext">Sẵn sàng – Phase 3: Excel / CAD / Merge</span>
+  <span class="cinfo" id="cinfo"></span>
+</div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+
+// ── DESKTOP / ELECTRON DETECTION ──────────────────────────────────────────
+(function() {
+  // If running in Electron, electronAPI is injected by preload.js
+  const isDesktop = typeof window.electronAPI !== 'undefined';
+  
+  // Detect port from current page URL (Electron loads a patched file with correct port)
+  // The main process patches "const API = '...'" before loading
+  // This is a fallback in case it wasn't patched
+  if (isDesktop && window.electronAPI) {
+    window.electronAPI.getAppInfo().then(info => {
+      if (info && info.port) {
+        window._backendPort = info.port;
+        console.log('[Desktop] Backend port:', info.port);
+      }
+    }).catch(() => {});
+
+    // Override download function to use native save dialog
+    window._nativeSave = async function(blob, filename) {
+      const result = await window.electronAPI.showSaveDialog({
+        defaultPath: filename,
+        filters: [
+          { name: 'All Files', extensions: ['*'] },
+          ...(filename.endsWith('.pdf') ? [{ name: 'PDF', extensions: ['pdf'] }] : []),
+          ...(filename.endsWith('.dxf') ? [{ name: 'DXF', extensions: ['dxf'] }] : []),
+          ...(filename.endsWith('.xlsx') ? [{ name: 'Excel', extensions: ['xlsx'] }] : []),
+          ...(filename.endsWith('.csv') ? [{ name: 'CSV', extensions: ['csv'] }] : []),
+        ]
+      });
+      if (!result.canceled && result.filePath) {
+        const arrayBuffer = await blob.arrayBuffer();
+        const uint8 = new Uint8Array(arrayBuffer);
+        await window.electronAPI.writeFile(result.filePath, Array.from(uint8), 'binary');
+        return result.filePath;
+      }
+      return null;
+    };
+
+    // Listen for file-open from menu
+    window.electronAPI.onOpenFile((data) => {
+      console.log('[Desktop] Open file from menu:', data);
+      if (data.type === 'excel') {
+        // Simulate file input with the path
+        fetch('file://' + data.path).then(r => r.blob()).then(blob => {
+          const file = new File([blob], data.path.split('/').pop(), { type: 'application/vnd.ms-excel' });
+          setFileForType('excel', file);
+          setTimeout(processActive, 300);
+        }).catch(() => {
+          // Fallback: just trigger the file picker
+          document.getElementById('fi-excel')?.click();
+        });
+      } else if (data.type === 'dxf') {
+        document.getElementById('fi-dxf')?.click();
+      }
+    });
+    
+    // Show desktop badge in topbar
+    document.addEventListener('DOMContentLoaded', () => {
+      const v = document.querySelector('.logo-v');
+      if (v) v.textContent = 'Desktop v5.0';
+    });
+  }
+})();
+
+const API = 'http://localhost:8000';
+let profileData = null, cadInventory = null, cadFilePath = null;
+
+// ── AUTOSAVE ──────────────────────────────────────────────────────────────
+const _AUTOSAVE_KEY = 'ip_autosave_v1';
+let _autosaveTimer = null;
+function scheduleAutosave(){
+  if(_autosaveTimer) clearTimeout(_autosaveTimer);
+  _autosaveTimer = setTimeout(() => {
+    if(!profileData || profileData._demo) return;
+    try {
+      const snap = {profile: profileData, ts: Date.now(), pts: profileData.points?.length||0};
+      localStorage.setItem(_AUTOSAVE_KEY, JSON.stringify(snap));
+    } catch(e){ /* quota exceeded — ignore */ }
+  }, 1500);
+}
+function tryRestoreAutosave(){
+  try {
+    const raw = localStorage.getItem(_AUTOSAVE_KEY);
+    if(!raw) return;
+    const snap = JSON.parse(raw);
+    if(!snap?.profile?.points?.length) return;
+    const ageMin = Math.round((Date.now()-snap.ts)/60000);
+    const ageStr = ageMin < 60 ? `${ageMin} phút trước` : `${Math.round(ageMin/60)} giờ trước`;
+    const banner = document.createElement('div');
+    banner.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--purple);color:#fff;padding:10px 18px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:9998;font-family:Inter,sans-serif;font-size:12px;display:flex;gap:10px;align-items:center';
+    banner.innerHTML = `
+      💾 Có dữ liệu tự lưu (${snap.pts} điểm, ${ageStr})
+      <button id="_as_restore" style="background:#fff;color:var(--purple);border:none;padding:5px 10px;border-radius:6px;font-weight:600;cursor:pointer;font-size:11px">Khôi phục</button>
+      <button id="_as_dismiss" style="background:transparent;color:#fff;border:1px solid #fff6;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:11px">Bỏ qua</button>`;
+    document.body.appendChild(banner);
+    document.getElementById('_as_restore').onclick = () => {
+      profileData = snap.profile;
+      banner.remove();
+      if(typeof renderAll==='function') renderAll(); else if(typeof drawProfile==='function') drawProfile();
+      toast(`Đã khôi phục ${snap.pts} điểm`,'success');
+    };
+    document.getElementById('_as_dismiss').onclick = () => {
+      localStorage.removeItem(_AUTOSAVE_KEY); banner.remove();
+    };
+    setTimeout(() => banner.remove(), 20000);
+  } catch(e){}
+}
+
+// ── KEYBOARD SHORTCUTS ────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && t.matches && t.matches('input,textarea,select')) return;
+  if (t && t.isContentEditable) return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key === 'e') { e.preventDefault(); typeof xPDF==='function' && xPDF(); }
+  else if (mod && e.key === 'd') { e.preventDefault(); typeof xDXF==='function' && xDXF(); }
+  else if (mod && e.key === 'k') { e.preventDefault(); typeof runValidation==='function' && runValidation(); }
+  else if (mod && e.key === 'h') { e.preventDefault(); typeof xHydraulics==='function' && xHydraulics(); }
+  else if (mod && e.key === 'l') { e.preventDefault(); typeof xShareLink==='function' && xShareLink(); }
+  else if (mod && e.key === 'j') { e.preventDefault(); typeof xJumpToStation==='function' && xJumpToStation(); }
+  else if (mod && e.key === 'n') { e.preventDefault(); typeof xAddAnnotation==='function' && xAddAnnotation(); }
+  else if (e.key === '?' || (e.shiftKey && e.key === '/')) { e.preventDefault(); showShortcutsHelp(); }
+  else if (e.key === 'Escape') {
+    ['_hyd_form','_hyd_panel','_share_panel','_shortcuts_help'].forEach(id => document.getElementById(id)?.remove());
+  }
+});
+function showShortcutsHelp(){
+  if(document.getElementById('_shortcuts_help')) return;
+  const m = document.createElement('div');
+  m.id = '_shortcuts_help';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10001;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
+  const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl';
+  const rows = [
+    [`${mod}+E`,'Xuất PDF'], [`${mod}+D`,'Xuất DXF'], [`${mod}+K`,'Kiểm tra TCVN'],
+    [`${mod}+H`,'Thủy lực Manning'], [`${mod}+L`,'Tạo link chia sẻ'],
+    [`${mod}+J`,'Tới lý trình'], [`${mod}+N`,'Ghi chú lý trình'],
+    ['Esc','Đóng panel'], ['?','Hiện bảng này']
+  ];
+  m.innerHTML = `
+    <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:20px;width:340px;color:var(--text)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <b style="color:var(--teal)">⌨️ Phím tắt</b>
+        <span style="cursor:pointer;font-size:18px;color:var(--text3)" onclick="document.getElementById('_shortcuts_help').remove()">×</span>
+      </div>
+      ${rows.map(r=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><kbd style="background:var(--bg3);padding:2px 8px;border-radius:4px;font-family:JetBrains Mono,monospace;font-size:11px">${r[0]}</kbd><span style="font-size:12px;color:var(--text2)">${r[1]}</span></div>`).join('')}
+    </div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if(e.target===m) m.remove(); });
+}
+let activeMode = 'excel', selectedCandIdx = 0;
+let zoom = 1, panX = 0, panY = 0;
+let pzoom = 1, ppanX = 0, ppanY = 0;
+let dragging = false, lmx = 0, lmy = 0;
+let pdragging = false, plmx = 0, plmy = 0;
+let files = {};  // {excel, dxf, dxf2, excel2}
+
+// ── MODE SWITCHING ─────────────────────────────────────────────────────────────
+function switchMode(mode, el) {
+  activeMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panelExcel').style.display = mode === 'excel' ? 'block' : 'none';
+  document.getElementById('panelCAD').style.display   = mode === 'cad'   ? 'block' : 'none';
+  document.getElementById('panelMerge').style.display = mode === 'merge' ? 'block' : 'none';
+  updateProcessBtn();
+}
+
+function updateProcessBtn() {
+  const btn = document.getElementById('processBtn');
+  const has = {
+    excel: !!files.excel,
+    cad:   !!cadFilePath,
+    merge: !!(files.dxf2 && files.excel2),
+  };
+  btn.disabled = !has[activeMode];
+  btn.textContent = {excel:'Xử lý Excel', cad:'Generate Profile', merge:'Merge & Process'}[activeMode] || 'Xử lý';
+}
+
+async function processActive() {
+  if (activeMode === 'excel') await processExcel();
+  else if (activeMode === 'cad') await processCAD();
+  else await processMerge();
+}
+
+// ── FILE HANDLING ──────────────────────────────────────────────────────────────
+function dzOv(e, id) { e.preventDefault(); document.getElementById(id).classList.add('over'); }
+function dzLv(id) { document.getElementById(id).classList.remove('over'); }
+function dzDp(e, type) {
+  e.preventDefault();
+  const dz = e.currentTarget; dz.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f) setFileForType(type, f);
+}
+function filePicked(type, input) {
+  const f = input.files[0]; if (f) setFileForType(type, f);
+}
+function setFileForType(type, f) {
+  const exts = { excel: /\.xlsx?$/i, dxf: /\.dxf$/i, dxf2: /\.dxf$/i, excel2: /\.xlsx?$/i };
+  if (!exts[type]?.test(f.name)) { toast('File không đúng định dạng', 'error'); return; }
+  files[type] = f;
+  const map = {excel:['dzExcel','doneExcel','nameExcel'], dxf:['dzDXF','doneDXF','nameDXF'],
+               dxf2:['dzDXF2','doneDXF2','nameDXF2'], excel2:['dzExcel2','doneDXF2X','nameDXF2X']};
+  const [dz, done, nm] = map[type];
+  document.getElementById(dz).style.display = 'none';
+  document.getElementById(done).classList.add('show');
+  document.getElementById(nm).textContent = f.name;
+  if (type === 'dxf' || type === 'dxf2') uploadDXFForInventory(f, type);
+  updateProcessBtn();
+}
+function clearFile(type) {
+  files[type] = null;
+  const map = {excel:['dzExcel','doneExcel'], dxf:['dzDXF','doneDXF'],
+               dxf2:['dzDXF2','doneDXF2'], excel2:['dzExcel2','doneDXF2X']};
+  const [dz, done] = map[type];
+  document.getElementById(dz).style.display = '';
+  document.getElementById(done).classList.remove('show');
+  if (type === 'dxf') { cadInventory = null; cadFilePath = null; hideCadUI(); }
+  updateProcessBtn();
+}
+
+// ── DXF UPLOAD & INVENTORY ─────────────────────────────────────────────────────
+async function uploadDXFForInventory(f, type) {
+  setStatus('loading', 'Đang đọc DXF...');
+  const fd = new FormData(); fd.append('file', f);
+  try {
+    const r = await fetch(`${API}/api/upload-dxf`, {method:'POST', body:fd});
+    if (!r.ok) throw new Error((await r.json()).detail || 'Error');
+    const data = await r.json();
+    if (type === 'dxf') {
+      cadInventory = data;
+      cadFilePath  = data.file_path;
+      showCadUI(data);
+    }
+    setStatus('ok', `DXF: ${data.entity_counts.polylines} polyline · ${data.entity_counts.inserts} block · ${data.entity_counts.texts} text`);
+    toast(`DXF đọc xong – ${data.candidates.length} tuyến tìm thấy`, 'success');
+  } catch(e) { setStatus('error', e.message); toast(e.message, 'error'); }
+}
+
+function showCadUI(data) {
+  // Pipeline: step 1 done
+  setPipeStep(1, 'done'); setPipeStep(2, 'active');
+  document.getElementById('cadSteps').style.display = 'block';
+  document.getElementById('step1-desc').textContent =
+    `${data.entity_counts.polylines} polylines · ${data.entity_counts.inserts} blocks · ${data.entity_counts.texts} texts`;
+
+  // Entity counts
+  document.getElementById('cadEntitySec').style.display = 'block';
+  const ec = data.entity_counts;
+  document.getElementById('entGrid').innerHTML = [
+    ['Polylines', ec.polylines], ['Inserts', ec.inserts],
+    ['Texts', ec.texts], ['Lines', ec.lines],
+  ].map(([l,v]) => `<div class="ent-card"><div class="ent-val">${v}</div><div class="ent-lbl">${l}</div></div>`).join('');
+
+  // Candidate list
+  document.getElementById('cadCandSec').style.display = 'block';
+  document.getElementById('candCount').textContent = data.candidates.length;
+  document.getElementById('cadLayerSec').style.display = 'block';
+
+  // Layer tags
+  document.getElementById('cadLayerTags').innerHTML = data.layer_names.map(l =>
+    `<div class="ltag" onclick="this.classList.toggle('sel')">
+      <div class="ltag-dot" style="background:${layerColor(l)}"></div>${l}
+    </div>`).join('');
+
+  // Candidates
+  document.getElementById('candList').innerHTML = data.candidates.map((c, i) =>
+    `<div class="cand ${i===0?'sel':''}" onclick="selectCand(${i}, this)">
+      <div>
+        <div class="cand-layer">${c.layer}</div>
+        <div style="font-size:9px;color:var(--text3)">${c.length.toFixed(1)}m · ${c.vertex_count} pts</div>
+      </div>
+      <span class="cand-score ${c.score>80?'score-hi':'score-lo'}">${c.score.toFixed(0)}</span>
+    </div>`).join('');
+
+  document.getElementById('confirmAlignBtn').disabled = false;
+}
+
+function hideCadUI() {
+  ['cadSteps','cadCandSec','cadLayerSec','cadEntitySec'].forEach(id =>
+    document.getElementById(id).style.display = 'none');
+}
+
+function selectCand(idx, el) {
+  selectedCandIdx = idx;
+  document.querySelectorAll('.cand').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function confirmAlignment() {
+  setPipeStep(2, 'done'); setPipeStep(3, 'active');
+  document.getElementById('step2').classList.remove('active'); document.getElementById('step2').classList.add('done');
+  document.getElementById('step3').classList.remove('disabled'); document.getElementById('step3').classList.add('active');
+  toast(`Đã chọn polyline #${selectedCandIdx} – Nhấn "Generate Profile" để tiếp tục`, 'info');
+  document.getElementById('processBtn').disabled = false;
+}
+
+function layerColor(l) {
+  const lup = l.toUpperCase();
+  if (lup.includes('TUYEN') || lup.includes('ALIGN') || lup.includes('CL')) return '#18C99A';
+  if (lup.includes('DIEN') || lup.includes('POWER')) return '#E8C240';
+  if (lup.includes('NUOC') || lup.includes('WATER')) return '#4A9EE8';
+  if (lup.includes('MH') || lup.includes('GA') || lup.includes('MANHOLE')) return '#E96830';
+  if (lup.includes('TEXT') || lup.includes('CAO')) return '#8B7FE8';
+  return '#636068';
+}
+
+// ── PROCESS FUNCTIONS ─────────────────────────────────────────────────────────
+async function processExcel() {
+  if (!files.excel) return;
+  const fd = new FormData(); fd.append('file', files.excel);
+  setStatus('loading', 'Đang xử lý Excel...');
+  try {
+    const r = await fetch(`${API}/api/upload-excel`, {method:'POST', body:fd});
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const data = await r.json();
+    profileData = data.profile;
+    profileData._source = 'excel';
+    showProfile('excel', null);
+    setStatus('ok', `Excel: ${profileData.stats.point_count} điểm · ${profileData.stats.total_length}m`);
+    toast('Xử lý Excel thành công!', 'success');
+  } catch(e) { setStatus('error', e.message); toast(e.message, 'error'); }
+}
+
+async function processCAD() {
+  if (!cadFilePath) return;
+  setStatus('loading', 'Đang chạy CAD pipeline...');
+  setPipeStep(3, 'done'); setPipeStep(4, 'active');
+  try {
+    const selLayers = [...document.querySelectorAll('#cadLayerTags .ltag.sel')].map(t => t.textContent.trim());
+    const config = {
+      polyline_index: selectedCandIdx,
+      buffer_m: parseFloat(document.getElementById('cfgBuffer').value) || 15,
+      units_per_meter: parseFloat(document.getElementById('cfgUPM').value) || 1.0,
+      start_station: parseFloat(document.getElementById('cfgStartSt').value) || 0,
+      preferred_layers: selLayers.length > 0 ? selLayers : undefined,
+      settings: getSettings(),
+    };
+    const r = await fetch(`${API}/api/process-dxf`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({file_path: cadFilePath, config})
+    });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const data = await r.json();
+    profileData = data.profile;
+    profileData._source = 'cad';
+    profileData._meta = data.meta;
+    profileData._inventory = cadInventory;
+
+    setPipeStep(4, 'done'); setPipeStep(5, 'active');
+    showProfile('cad', data.meta);
+    setStatus('ok', `CAD: ${data.meta.alignment.layer} · ${data.meta.structures_found} hố ga · ${data.meta.crossings_found} giao cắt`);
+    toast(`CAD pipeline xong! ${profileData.stats.point_count} điểm từ tuyến ${data.meta.alignment.layer}`, 'success');
+  } catch(e) { setStatus('error', e.message); toast(e.message, 'error'); }
+}
+
+async function processMerge() {
+  if (!files.dxf2 || !files.excel2) return;
+  const fd = new FormData();
+  fd.append('dxf_file', files.dxf2);
+  fd.append('excel_file', files.excel2);
+  setStatus('loading', 'Đang merge CAD + Excel...');
+  try {
+    const r = await fetch(`${API}/api/merge-cad-excel`, {method:'POST', body:fd});
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const data = await r.json();
+    profileData = data.profile;
+    profileData._source = 'merge';
+    profileData._mergeStats = data.merge_stats;
+
+    const ms = data.merge_stats;
+    document.getElementById('mergeInfoSec').style.display = 'block';
+    document.getElementById('mergeStats').innerHTML = [
+      `CAD alignment: <b>${ms.cad_alignment_pts}</b> điểm`,
+      `Excel survey: <b>${ms.excel_alignment_pts}</b> điểm`,
+      `Cấu kiện tổng: <b>${ms.structures_total}</b>`,
+      `Giao cắt tổng: <b>${ms.crossings_total}</b>`,
+    ].join('<br/>');
+
+    showProfile('merge', null);
+    setStatus('ok', `Merge: ${profileData.stats.point_count} điểm · ${profileData.stats.slope_count} đoạn dốc`);
+    toast('Merge CAD + Excel thành công!', 'success');
+  } catch(e) { setStatus('error', e.message); toast(e.message, 'error'); }
+}
+
+// ── DEMO DATA ─────────────────────────────────────────────────────────────────
+async function loadDemo() {
+  setStatus('loading', 'Đang tải demo CAD...');
+  try {
+    // Try API first
+    const r = await fetch(`${API}/api/process-dxf`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        file_path: '/tmp/test_plan.dxf',
+        config: {preferred_layers:['TUYEN_CHINH'], settings: getSettings()}
+      })
+    });
+    if (r.ok) {
+      const data = await r.json();
+      profileData = data.profile; profileData._source = 'cad'; profileData._meta = data.meta;
+      switchMode('cad', document.getElementById('modeCAD'));
+      showProfile('cad', data.meta);
+      setStatus('ok', `Demo CAD: ${profileData.stats.point_count} điểm từ tuyến TUYEN_CHINH`);
+      toast('Demo CAD pipeline tải xong!', 'success');
+      return;
+    }
+  } catch {}
+  // Fallback to synthetic demo
+  loadSyntheticDemo();
+}
+
+function loadSyntheticDemo() {
+  const raw = [[0,5.20,3.80,3.10,2.30],[20,5.10,3.70,3.05,2.20],[50,4.90,3.50,2.95,2.00],
+               [80,4.70,3.30,2.85,1.80],[110,4.50,3.10,2.75,1.60],[140,4.20,2.80,2.60,1.30],
+               [180,3.90,2.50,2.40,1.00],[220,3.60,2.20,2.20,0.70],[260,3.30,1.90,2.00,0.40],[280,3.10,1.70,1.90,0.20]];
+  const pts = [];
+  for (let i = 0; i < raw.length-1; i++) {
+    const [s0,g0,d0,gw0,fd0] = raw[i], [s1,g1,d1,gw1,fd1] = raw[i+1];
+    for (let s = s0; s < s1; s += 5) {
+      const t = (s-s0)/(s1-s0), g=g0+t*(g1-g0), d=d0+t*(d1-d0), gw=gw0+t*(gw1-gw0), fd=fd0+t*(fd1-fd0);
+      pts.push({station:s, station_label:fmtSt(s), ground_elev:+g.toFixed(4), design_elev:+d.toFixed(4),
+                groundwater_elev:+gw.toFixed(4), foundation_elev:+fd.toFixed(4), cover_depth:+(g-d).toFixed(4)});
+    }
+  }
+  const lr = raw[raw.length-1];
+  pts.push({station:lr[0], station_label:fmtSt(lr[0]), ground_elev:lr[1], design_elev:lr[2],
+            groundwater_elev:lr[3], foundation_elev:lr[4], cover_depth:+(lr[1]-lr[2]).toFixed(4)});
+  const slopes = [];
+  for (let i = 1; i < pts.length; i++) {
+    const dL=pts[i].station-pts[i-1].station, dH=(pts[i].design_elev||0)-(pts[i-1].design_elev||0);
+    slopes.push({from_station:pts[i-1].station, to_station:pts[i].station, length:dL,
+                 slope_value:+(dH/dL*1000).toFixed(2), slope_str:(dH/dL*1000).toFixed(2)+'‰',
+                 slope_unit:'permille', mid_station:(pts[i-1].station+pts[i].station)/2,
+                 warning:Math.abs(dH/dL)>0.015, delta_h:+dH.toFixed(3)});
+  }
+  profileData = {
+    points: pts, slopes,
+    structures: [
+      {id:'MH-01',type:'MANHOLE',station:0,   top_elev:5.20,invert_elev:3.80,diameter:null,cad_block:'MH_600',note:'CAD block'},
+      {id:'MH-02',type:'MANHOLE',station:20,  top_elev:5.10,invert_elev:3.70,diameter:null,cad_block:'MH_600',note:'CAD block'},
+      {id:'MH-03',type:'MANHOLE',station:99,  top_elev:4.50,invert_elev:3.10,diameter:null,cad_block:'MH_600',note:'CAD block'},
+      {id:'MH-04',type:'MANHOLE',station:199, top_elev:3.90,invert_elev:2.50,diameter:null,cad_block:'MH_600',note:'CAD block'},
+      {id:'MH-05',type:'MANHOLE',station:279, top_elev:3.10,invert_elev:1.70,diameter:null,cad_block:'MH_600',note:'CAD block'},
+    ],
+    crossings: [
+      {id:'CR-01',type:'POWER_CABLE',station:59, top_elev:null,bottom_elev:4.65,owner:'EVN',note:'HTKT_DIEN'},
+      {id:'CR-02',type:'WATER_PIPE', station:150,top_elev:4.40,bottom_elev:4.15,owner:'Cấp nước',note:'HTKT_CAP_NUOC'},
+    ],
+    stats: {total_length:280, point_count:pts.length, ground_min:3.10, ground_max:5.20,
+            design_min:1.70, design_max:3.80, slope_count:slopes.length},
+    _source: 'cad',
+    _meta: {
+      alignment: {layer:'TUYEN_CHINH', length:279.4, vertex_count:10, index:0},
+      candidates: [{id:0,layer:'TUYEN_CHINH',length:279.4,vertex_count:10,score:187.9},
+                   {id:1,layer:'GIAO_THONG',length:280.0,vertex_count:2,score:48.0}],
+      entity_counts: {polylines:2, inserts:5, texts:32, lines:2},
+      layer_names: ['CAO_DO','GIAO_THONG','HTKT_CAP_NUOC','HTKT_DIEN','MH_LAYER','TUYEN_CHINH'],
+      structures_found:5, crossings_found:2, alignment_points_extracted:19,
+    },
+    _inventory: {
+      polylines: [
+        {layer:'TUYEN_CHINH', vertices:[[500000,120000],[500020,120001.5],[500050,120003.2],[500080,120005],[500100,120006.1],[500140,120008.5],[500180,120010.9],[500200,120012.1],[500240,120015.2],[500280,120018.3]]},
+        {layer:'GIAO_THONG',  vertices:[[500000,119990],[500280,119992]]},
+      ],
+      inserts: [
+        {layer:'MH_LAYER',block_name:'MH_600',x:500000,y:120000},
+        {layer:'MH_LAYER',block_name:'MH_600',x:500020,y:120001.5},
+        {layer:'MH_LAYER',block_name:'MH_600',x:500100,y:120006.1},
+        {layer:'MH_LAYER',block_name:'MH_600',x:500200,y:120012.1},
+        {layer:'MH_LAYER',block_name:'MH_600',x:500280,y:120018.3},
+      ],
+      lines: [
+        {layer:'HTKT_DIEN',     vertices:[[500052,119995],[500067,120015]]},
+        {layer:'HTKT_CAP_NUOC', vertices:[[500144,119997],[500156,120018]]},
+      ],
+      texts: [],
+    }
+  };
+  profileData._demo = true;
+  showProfile('cad', profileData._meta);
+  setStatus('ok', `Demo CAD synthetic: ${pts.length} điểm`);
+  toast('Demo data tải xong (offline)', 'success');
+}
+
+// ── DISPLAY PROFILE ────────────────────────────────────────────────────────────
+function showProfile(source, meta) {
+  scheduleAutosave();
+  document.getElementById('emptyState').style.display = 'none';
+  const pv = document.getElementById('profileView');
+  pv.style.display = 'flex';
+
+  // Source badge
+  const srcColors = {excel:'excel', cad:'cad', merge:'merge'};
+  const srcLabels = {excel:'Excel', cad:'CAD mặt bằng', merge:'CAD+Excel Merge'};
+  document.getElementById('srcBadge').innerHTML =
+    `<span class="src-badge ${srcColors[source]}">${srcLabels[source]}</span>`;
+  document.getElementById('profileSourceInfo').textContent =
+    source === 'cad' && meta ? `Tuyến: ${meta.alignment.layer} · ${meta.alignment.length.toFixed(1)}m` :
+    source === 'excel' ? 'Nguồn: Excel survey' : 'Nguồn: CAD + Excel merge';
+
+  // Show plan tab only for CAD modes
+  const showPlan = source === 'cad' || source === 'merge';
+  document.getElementById('tabPlan').style.display = showPlan ? '' : 'none';
+
+  renderKPIs();
+  renderDataTable();
+  renderStructures(source);
+  document.getElementById('kpiSec').style.display = 'block';
+  document.getElementById('exportSec').style.display = 'block';
+
+  const sc = profileData.structures?.length || 0;
+  document.getElementById('structBadge').textContent = sc;
+
+  zr(); setTimeout(() => { initCanvas(); draw(); }, 50);
+  if (showPlan && profileData._inventory) setTimeout(() => { initPlanCanvas(); drawPlan(); }, 80);
+}
+
+function renderKPIs() {
+  const s = profileData.stats;
+  document.getElementById('kpiRow').innerHTML = [
+    ['Chiều dài', s.total_length+'m', ''],
+    ['Điểm nội suy', s.point_count, ''],
+    ['Đoạn dốc', s.slope_count, s.slope_count>30?'warn':''],
+  ].map(([l,v,c]) => `<div class="kpi ${c}"><div class="kpi-val">${v}</div><div class="kpi-lbl">${l}</div></div>`).join('');
+}
+
+function renderDataTable() {
+  const cols = ['station_label','ground_elev','design_elev','cover_depth','groundwater_elev','foundation_elev'];
+  const heads = ['Lý trình','C.Đ đất','C.Đ TK','S.Sâu','M.N ngầm','Đáy móng'];
+  document.getElementById('dtHead').innerHTML = heads.map(h=>`<th>${h}</th>`).join('');
+  const step = Math.max(1, Math.floor(profileData.points.length/100));
+  document.getElementById('dtBody').innerHTML = profileData.points.filter((_,i)=>i%step===0).map(p=>`<tr>
+    ${cols.map(c => {
+      const v = p[c];
+      if (c==='station_label') return `<td>${v}</td>`;
+      if (v==null) return `<td class="nv">–</td>`;
+      return `<td>${(+v).toFixed(3)}</td>`;
+    }).join('')}
+  </tr>`).join('');
+}
+
+function renderStructures(source) {
+  const el = document.getElementById('structsContent');
+  const st = profileData.structures||[], cr = profileData.crossings||[];
+  const isCad = source === 'cad' || source === 'merge';
+  let html = '';
+  if (st.length) {
+    html += `<div style="margin-bottom:18px">
+      <div style="font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">
+        Hố ga / Cống (${st.length}) ${isCad?'<span class="src-badge cad" style="margin-left:4px">từ CAD block</span>':''}
+      </div>
+      <table class="dt"><thead><tr>
+        <th style="text-align:left">ID</th><th>Loại</th><th>Lý trình</th><th>Top</th><th>Invert</th>
+        ${isCad?'<th style="text-align:left">CAD Block</th>':''}
+      </tr></thead>
+      <tbody>${st.map(s=>`<tr>
+        <td>${s.id||'–'}</td><td>${s.type||'–'}</td>
+        <td style="color:var(--teal);text-align:right">${fmtSt(s.station)}</td>
+        <td>${s.top_elev!=null?(+s.top_elev).toFixed(3):'–'}</td>
+        <td>${s.invert_elev!=null?(+s.invert_elev).toFixed(3):'–'}</td>
+        ${isCad?`<td class="src-cad">${s.cad_block||'–'}</td>`:''}
+      </tr>`).join('')}</tbody></table></div>`;
+  }
+  if (cr.length) {
+    html += `<div><div style="font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">
+      Giao cắt (${cr.length}) ${isCad?'<span class="src-badge cad" style="margin-left:4px">auto-detect</span>':''}
+    </div>
+    <table class="dt"><thead><tr>
+      <th style="text-align:left">ID</th><th>Loại</th><th>Lý trình</th><th>Đỉnh</th><th>Đáy</th><th style="text-align:left">Layer CAD</th>
+    </tr></thead>
+    <tbody>${cr.map(c=>`<tr>
+      <td>${c.id||'–'}</td><td style="color:var(--teal);text-align:right">${c.type||'–'}</td>
+      <td style="color:var(--teal);text-align:right">${fmtSt(c.station)}</td>
+      <td>${c.top_elev!=null?(+c.top_elev).toFixed(3):'–'}</td>
+      <td>${c.bottom_elev!=null?(+c.bottom_elev).toFixed(3):'–'}</td>
+      <td class="src-cad">${c.cad_layer||c.note||'–'}</td>
+    </tr>`).join('')}</tbody></table></div>`;
+  }
+  if (!html) html = '<div style="color:var(--text3);padding:20px">Không có cấu kiện</div>';
+  el.innerHTML = html;
+}
+
+// ── PROFILE CANVAS ─────────────────────────────────────────────────────────────
+let cv, ctx;
+const M = {top:26,right:22,bot:88,left:58};
+const TH = 96;
+
+function initCanvas() {
+  cv = document.getElementById('cv');
+  const w = document.getElementById('cvwrap');
+  cv.width = w.clientWidth; cv.height = w.clientHeight; ctx = cv.getContext('2d');
+  cv.onmousedown = e => { dragging=true; lmx=e.clientX; lmy=e.clientY; };
+  cv.onmouseup = () => dragging=false;
+  cv.onmouseleave = () => { dragging=false; hideTT(); };
+  cv.onmousemove = e => {
+    const r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+    if (dragging) { panX+=(e.clientX-lmx); panY+=(e.clientY-lmy); lmx=e.clientX; lmy=e.clientY; draw(); return; }
+    const st=scXtoSt(mx); if(!st){hideTT();return;}
+    const pt=nearPt(st); if(!pt){hideTT();return;}
+    showTT(mx,my,pt);
+    document.getElementById('cinfo').textContent=`${pt.station_label}  G:${pt.ground_elev?.toFixed(3)||'–'}  D:${pt.design_elev?.toFixed(3)||'–'}`;
+  };
+  cv.onwheel = e => { e.preventDefault(); zoom=Math.max(.3,Math.min(10,zoom*(e.deltaY<0?1.12:.9))); draw(); };
+  window.onresize = () => { cv.width=w.clientWidth; cv.height=w.clientHeight; initPlanCanvasSize(); draw(); drawPlan(); };
+}
+
+function da() {
+  return {x0:M.left, x1:cv.width-M.right, y0:M.top, y1:cv.height-M.bot-TH,
+          pw:cv.width-M.left-M.right, ph:cv.height-M.top-M.bot-TH};
+}
+function er() {
+  const fs=['ground_elev','design_elev','groundwater_elev','foundation_elev'];
+  let mn=Infinity, mx=-Infinity;
+  for(const p of profileData.points) for(const f of fs) if(p[f]!=null){mn=Math.min(mn,p[f]);mx=Math.max(mx,p[f]);}
+  const pad=(mx-mn)*.1||.4; return {eMin:mn-pad*.3, eMax:mx+pad};
+}
+function SX(st,d){const p=profileData.points; const s0=p[0].station,s1=p[p.length-1].station; return d.x0+((st-s0)/(s1-s0)*d.pw+panX)*zoom;}
+function SY(el,d,eMin,eMax){return d.y1-(((el-eMin)/(eMax-eMin))*d.ph+panY*.25)*zoom;}
+function scXtoSt(mx){if(!profileData)return null; const d=da(),p=profileData.points; const s0=p[0].station,s1=p[p.length-1].station; const t=((mx-d.x0)/zoom-panX)/d.pw; const s=s0+t*(s1-s0); return(s<s0-5||s>s1+5)?null:s;}
+function nearPt(st){const p=profileData.points; let b=p[0],bd=Infinity; for(const pt of p){const d=Math.abs(pt.station-st);if(d<bd){bd=d;b=pt;}} return bd<60?b:null;}
+function zi(){zoom=Math.min(10,zoom*1.25);draw();}
+function zo(){zoom=Math.max(.3,zoom/1.25);draw();}
+function zr(){zoom=1;panX=0;panY=0;draw();}
+
+function tmplC() {
+  const t = document.getElementById('cfgTmpl').value;
+  const C = {
+    drainage_standard:{g:'#18C99A',d:'#E96830',gw:'#4A9EE8',f:'#8B7FE8',mh:'#E96830',cr:'#18C99A',sl:'#18C99A'},
+    water_supply:      {g:'#18C99A',d:'#4A9EE8',gw:'#18C99A',f:'#185FA5',mh:'#4A9EE8',cr:'#E8C240',sl:'#4A9EE8'},
+    road:              {g:'#18C99A',d:'#E84A4A',gw:'#4A9EE8',f:'#E8C240',mh:'#4A9EE8',cr:'#8B7FE8',sl:'#E84A4A'},
+    cable_underground: {g:'#18C99A',d:'#8B7FE8',gw:'#4A9EE8',f:'#534AB7',mh:'#8B7FE8',cr:'#E8C240',sl:'#8B7FE8'},
+  };
+  return C[t] || C.drainage_standard;
+}
+
+function draw() {
+  if (!cv||!profileData) return;
+  const d = da(), {eMin,eMax} = er(), pts = profileData.points;
+  const s0=pts[0].station, s1=pts[pts.length-1].station;
+  const C = tmplC();
+  const sx = st => SX(st,d), sy = el => SY(el,d,eMin,eMax);
+
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#0B0C10'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#101218'; ctx.fillRect(d.x0,d.y0,d.pw,d.ph);
+
+  // grid
+  const es=niceStep((eMax-eMin)/8);
+  let eg=Math.floor(eMin/es)*es;
+  ctx.font='9px "JetBrains Mono"'; ctx.textAlign='right';
+  while(eg<=eMax+es*.01){
+    const y=sy(eg);
+    if(y>=d.y0-1&&y<=d.y1+1){
+      ctx.strokeStyle='#191C24'; ctx.lineWidth=.6;
+      ctx.beginPath(); ctx.moveTo(d.x0,y); ctx.lineTo(d.x1,y); ctx.stroke();
+      ctx.fillStyle='#636068'; ctx.fillText(eg.toFixed(2),d.x0-3,y+3);
+    }
+    eg=+(eg+es).toFixed(6);
+  }
+  const te=Math.max(1,Math.floor(pts.length/22));
+  ctx.strokeStyle='#191C24'; ctx.lineWidth=.6;
+  for(const p of pts.filter((_,i)=>i%te===0)){
+    const x=sx(p.station); if(x<d.x0||x>d.x1) continue;
+    ctx.beginPath(); ctx.moveTo(x,d.y0); ctx.lineTo(x,d.y1); ctx.stroke();
+  }
+
+  ctx.save(); ctx.beginPath(); ctx.rect(d.x0-1,d.y0-1,d.pw+2,d.ph+2); ctx.clip();
+
+  // Ground fill+line
+  if(document.getElementById('cGround').checked){
+    const gp=pts.filter(p=>p.ground_elev!=null);
+    if(gp.length>=2){
+      ctx.beginPath(); ctx.moveTo(sx(gp[0].station),sy(gp[0].ground_elev));
+      for(const p of gp) ctx.lineTo(sx(p.station),sy(p.ground_elev));
+      ctx.lineTo(sx(gp[gp.length-1].station),d.y1); ctx.lineTo(sx(gp[0].station),d.y1);
+      ctx.closePath(); ctx.fillStyle=C.g+'15'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sx(gp[0].station),sy(gp[0].ground_elev));
+      for(const p of gp) ctx.lineTo(sx(p.station),sy(p.ground_elev));
+      ctx.strokeStyle=C.g; ctx.lineWidth=1.5; ctx.stroke();
+    }
+  }
+  // GW
+  if(document.getElementById('cGW').checked){
+    const gw=pts.filter(p=>p.groundwater_elev!=null);
+    if(gw.length>=2){
+      ctx.setLineDash([5,4]); ctx.beginPath();
+      ctx.moveTo(sx(gw[0].station),sy(gw[0].groundwater_elev));
+      for(const p of gw) ctx.lineTo(sx(p.station),sy(p.groundwater_elev));
+      ctx.strokeStyle=C.gw; ctx.lineWidth=1.2; ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  // Foundation
+  if(document.getElementById('cFound').checked){
+    const fp=pts.filter(p=>p.foundation_elev!=null);
+    if(fp.length>=2){
+      ctx.setLineDash([8,3]); ctx.beginPath();
+      ctx.moveTo(sx(fp[0].station),sy(fp[0].foundation_elev));
+      for(const p of fp) ctx.lineTo(sx(p.station),sy(p.foundation_elev));
+      ctx.strokeStyle=C.f; ctx.lineWidth=1.0; ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  // Design
+  if(document.getElementById('cDesign').checked){
+    const dp=pts.filter(p=>p.design_elev!=null);
+    if(dp.length>=2){
+      ctx.beginPath(); ctx.moveTo(sx(dp[0].station),sy(dp[0].design_elev));
+      for(const p of dp) ctx.lineTo(sx(p.station),sy(p.design_elev));
+      ctx.strokeStyle=C.d; ctx.lineWidth=2.8; ctx.stroke();
+    }
+  }
+  // Slopes
+  if(document.getElementById('cSlope').checked){
+    const sl=profileData.slopes||[]; const ss=Math.max(1,Math.floor(sl.length/18));
+    ctx.font='bold 9px "JetBrains Mono"';
+    for(let i=0;i<sl.length;i+=ss){
+      const seg=sl[i]; const mx2=sx(seg.mid_station); if(mx2<d.x0||mx2>d.x1) continue;
+      const sp=pts.filter(p=>p.station>=seg.from_station&&p.station<=seg.to_station&&p.design_elev!=null);
+      const ty=sp.length?Math.min(...sp.map(p=>sy(p.design_elev)))-10:d.y0+8;
+      const bw=42,bh=15, bx=mx2-bw/2, by=Math.max(d.y0+3,ty-bh-1);
+      ctx.fillStyle=seg.warning?'rgba(232,194,64,.15)':C.sl+'20';
+      ctx.strokeStyle=seg.warning?'#E8C240':C.sl; ctx.lineWidth=.7;
+      ctx.beginPath(); ctx.roundRect(bx,by,bw,bh,3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle=seg.warning?'#E8C240':C.sl; ctx.textAlign='center';
+      ctx.fillText(seg.slope_str,mx2,by+10);
+    }
+    ctx.textAlign='left';
+  }
+  // Structures (CAD blocks)
+  if(document.getElementById('cStruct').checked){
+    for(const s of (profileData.structures||[])){
+      if(s.station==null) continue;
+      const x=sx(s.station); if(x<d.x0-5||x>d.x1+5) continue;
+      const top_y=s.top_elev!=null?sy(s.top_elev):d.y0;
+      const bot_y=s.invert_elev!=null?sy(s.invert_elev):d.y1;
+      const w=5; ctx.fillStyle=C.mh+'25'; ctx.strokeStyle=C.mh; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.rect(x-w,top_y,w*2,bot_y-top_y); ctx.fill(); ctx.stroke();
+      ctx.lineWidth=.8;
+      ctx.beginPath(); ctx.moveTo(x-w,top_y); ctx.lineTo(x+w,bot_y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x+w,top_y); ctx.lineTo(x-w,bot_y); ctx.stroke();
+      if(s.id){ctx.fillStyle=C.mh;ctx.font='bold 8px "JetBrains Mono"';ctx.textAlign='center';ctx.fillText(s.id,x,top_y-4);}
+      if(s.invert_elev!=null){ctx.fillStyle='#A8A49C';ctx.font='7px "JetBrains Mono"';ctx.textAlign='center';ctx.fillText('▽'+(+s.invert_elev).toFixed(2),x,bot_y+10);}
+      ctx.textAlign='left';
+      // CAD source badge
+      if(s.cad_block){ctx.fillStyle='#E8C240';ctx.font='7px "JetBrains Mono"';ctx.fillText('[CAD]',x+w+2,top_y+4);}
+    }
+  }
+  // Crossings
+  if(document.getElementById('cCross').checked){
+    for(const cr of (profileData.crossings||[])){
+      if(cr.station==null) continue;
+      const x=sx(cr.station); if(x<d.x0||x>d.x1) continue;
+      const top_y=cr.top_elev!=null?sy(cr.top_elev):d.y0;
+      const bot_y=cr.bottom_elev!=null?sy(cr.bottom_elev):d.y1;
+      const isPow=cr.type?.includes('POWER')||cr.type?.includes('TELECOM');
+      const col=isPow?'#E8C240':C.cr;
+      ctx.setLineDash([4,3]); ctx.strokeStyle=col; ctx.lineWidth=2.0;
+      ctx.beginPath(); ctx.moveTo(x,bot_y); ctx.lineTo(x,top_y); ctx.stroke(); ctx.setLineDash([]);
+      const t=2; for(const y of[top_y,bot_y,(top_y+bot_y)/2]){
+        ctx.strokeStyle=col; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.moveTo(x-t,y); ctx.lineTo(x+t,y); ctx.stroke();
+      }
+      if(isPow){ const mid=(top_y+bot_y)/2,s2=2.5;
+        ctx.strokeStyle=col; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.moveTo(x-s2,mid-s2); ctx.lineTo(x+s2,mid+s2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x+s2,mid-s2); ctx.lineTo(x-s2,mid+s2); ctx.stroke(); }
+      ctx.fillStyle=col; ctx.font='7px "JetBrains Mono"';
+      ctx.save(); ctx.translate(x+2,(top_y+bot_y)/2); ctx.rotate(-Math.PI/2);
+      ctx.fillText(cr.type?.substring(0,8)||'CR',0,0); ctx.restore();
+      // Source layer info
+      if(cr.cad_layer){ctx.fillStyle='#E8C240';ctx.font='6px "JetBrains Mono"';ctx.fillText(cr.cad_layer?.substring(0,12)||'',x+2,bot_y+9);}
+    }
+  }
+  // A/B comparison overlay (dashed)
+  if(window._compareProfile?.points?.length){
+    const cpts = window._compareProfile.points;
+    ctx.setLineDash([6,4]);
+    // ground (B)
+    const bg = cpts.filter(p=>p.ground_elev!=null);
+    if(bg.length>=2){
+      ctx.beginPath(); ctx.moveTo(sx(bg[0].station),sy(bg[0].ground_elev));
+      for(const p of bg) ctx.lineTo(sx(p.station),sy(p.ground_elev));
+      ctx.strokeStyle='#4A9EE8'; ctx.lineWidth=1.2; ctx.stroke();
+    }
+    // design (B)
+    const bd = cpts.filter(p=>p.design_elev!=null);
+    if(bd.length>=2){
+      ctx.beginPath(); ctx.moveTo(sx(bd[0].station),sy(bd[0].design_elev));
+      for(const p of bd) ctx.lineTo(sx(p.station),sy(p.design_elev));
+      ctx.strokeStyle='#E8C240'; ctx.lineWidth=2.0; ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+
+  // Border
+  ctx.strokeStyle='#303542'; ctx.lineWidth=1; ctx.strokeRect(d.x0,d.y0,d.pw,d.ph);
+
+  // Station labels
+  ctx.fillStyle='#636068'; ctx.font='9px "JetBrains Mono"'; ctx.textAlign='center';
+  for(const p of pts.filter((_,i)=>i%te===0)){
+    const x=sx(p.station); if(x<d.x0||x>d.x1) continue;
+    ctx.fillStyle='#303542'; ctx.fillRect(x-.5,d.y1,1,5);
+    ctx.save(); ctx.translate(x,d.y1+7); ctx.rotate(-Math.PI/4);
+    ctx.fillStyle='#636068'; ctx.textAlign='right'; ctx.fillText(p.station_label,0,0); ctx.restore();
+  }
+  // Y axis
+  ctx.save(); ctx.translate(10,(d.y0+d.y1)/2); ctx.rotate(-Math.PI/2);
+  ctx.fillStyle='#636068'; ctx.font='9px Inter'; ctx.textAlign='center'; ctx.fillText('Cao độ (m)',0,0); ctx.restore();
+
+  // Table
+  drawTable(d,pts,pts.filter((_,i)=>i%te===0),sx,C);
+  drawLegend(d,C);
+}
+
+function drawTable(d,pts,tp,sx,C){
+  const rows=[
+    {l:'Lý trình',f:'station_label',c:C.g},
+    {l:'C.Đ đất',f:'ground_elev',c:'#A8A49C'},
+    {l:'C.Đ TK',f:'design_elev',c:C.d},
+    {l:'S.Sâu',f:'cover_depth',c:'#A8A49C'},
+    {l:'M.N ngầm',f:'groundwater_elev',c:C.gw},
+  ];
+  const rH=TH/rows.length, lW=50, yTop=d.y1+M.bot*.12;
+  ctx.font='8px "JetBrains Mono"';
+  rows.forEach((row,ri)=>{
+    const y=yTop+ri*rH;
+    ctx.fillStyle='#191C24'; ctx.strokeStyle='#252830'; ctx.lineWidth=.4;
+    ctx.fillRect(d.x0-lW,y,lW,rH); ctx.strokeRect(d.x0-lW,y,lW,rH);
+    ctx.fillStyle='#8B7FE8'; ctx.textAlign='left'; ctx.font='7px "JetBrains Mono"';
+    ctx.fillText(row.l,d.x0-lW+3,y+rH/2+2.5);
+    tp.forEach((p,i)=>{
+      const x=sx(p.station); const nxt=tp[i+1]; const cw=nxt?sx(nxt.station)-x:50;
+      ctx.fillStyle=ri%2===0?'#101218':'#13151B'; ctx.fillRect(x,y,cw,rH); ctx.strokeRect(x,y,cw,rH);
+      const v=p[row.f]; const txt=v==null?'–':(row.f==='station_label'?String(v):(+v).toFixed(3));
+      ctx.fillStyle=row.c; ctx.textAlign='center'; ctx.font='7px "JetBrains Mono"';
+      if(row.f==='station_label'){
+        ctx.save(); ctx.translate(x+cw/2,y+rH-1); ctx.rotate(-Math.PI/2); ctx.fillText(txt,0,0); ctx.restore();
+      } else ctx.fillText(txt,x+cw/2,y+rH/2+2.5);
+    });
+  });
+}
+
+function drawLegend(d,C){
+  const items=[
+    {c:C.g,lw:1.5,dash:null,l:'Mặt đất'},
+    {c:C.d,lw:2.5,dash:null,l:'Thiết kế'},
+    {c:C.gw,lw:1.2,dash:[5,4],l:'M.N ngầm'},
+    {c:C.f,lw:1.0,dash:[8,3],l:'Đáy móng'},
+    {c:C.mh,lw:1.5,rect:true,l:'Hố ga [CAD]'},
+    {c:'#E8C240',lw:1.5,dash:[4,3],l:'Giao cắt'},
+  ];
+  let ox=d.x0+6; const ly=d.y0+12;
+  ctx.font='9px Inter';
+  for(const it of items){
+    ctx.strokeStyle=it.c; ctx.lineWidth=it.lw;
+    if(it.dash) ctx.setLineDash(it.dash);
+    if(it.rect){ctx.fillStyle=it.c+'25';ctx.fillRect(ox,ly-5,13,8);ctx.strokeRect(ox,ly-5,13,8);}
+    else{ctx.beginPath();ctx.moveTo(ox,ly);ctx.lineTo(ox+13,ly);ctx.stroke();}
+    ctx.setLineDash([]);
+    ctx.fillStyle='#636068'; ctx.textAlign='left'; ctx.fillText(it.l,ox+16,ly+3);
+    ox+=54+ctx.measureText(it.l).width-10;
+  }
+}
+
+// ── PLAN CANVAS (CAD mặt bằng viewer) ──────────────────────────────────────────
+let planCv, planCtx;
+
+function initPlanCanvas() {
+  planCv = document.getElementById('planCanvas');
+  initPlanCanvasSize();
+  planCtx = planCv.getContext('2d');
+  planCv.onmousedown = e => { pdragging=true; plmx=e.clientX; plmy=e.clientY; };
+  planCv.onmouseup = () => pdragging=false;
+  planCv.onmouseleave = () => pdragging=false;
+  planCv.onmousemove = e => {
+    if(pdragging){ ppanX+=(e.clientX-plmx); ppanY+=(e.clientY-plmy); plmx=e.clientX; plmy=e.clientY; drawPlan(); }
+  };
+  planCv.onwheel = e => { e.preventDefault(); pzoom=Math.max(.1,Math.min(50,pzoom*(e.deltaY<0?1.15:.87))); drawPlan(); };
+  pzr();
+}
+
+function initPlanCanvasSize(){
+  if(!planCv) return;
+  const w=document.getElementById('planWrap');
+  if(w){planCv.width=w.clientWidth; planCv.height=w.clientHeight;}
+}
+
+function pzi(){pzoom=Math.min(50,pzoom*1.3);drawPlan();}
+function pzo(){pzoom=Math.max(.1,pzoom/1.3);drawPlan();}
+function pzr(){
+  if(!planCv||!profileData?._inventory) return;
+  const inv=profileData._inventory;
+  const all=[];
+  for(const pl of inv.polylines||[]) for(const v of pl.vertices) all.push(v);
+  for(const ins of inv.inserts||[]) all.push([ins.x,ins.y]);
+  if(!all.length) return;
+  const xs=all.map(v=>v[0]), ys=all.map(v=>v[1]);
+  const mnX=Math.min(...xs), mxX=Math.max(...xs), mnY=Math.min(...ys), mxY=Math.max(...ys);
+  const cw=planCv.width, ch=planCv.height, pad=0.1;
+  const rW=mxX-mnX||1, rH=mxY-mnY||1;
+  pzoom=Math.min((cw*(1-pad*2))/rW, (ch*(1-pad*2))/rH);
+  ppanX=cw/2-(mnX+rW/2)*pzoom;
+  ppanY=ch/2+(mnY+rH/2)*pzoom;
+  drawPlan();
+}
+
+function drawPlan(){
+  if(!planCv||!planCtx||!profileData?._inventory) return;
+  const inv=profileData._inventory, W=planCv.width, H=planCv.height;
+  const pc=planCtx;
+  const wx=x=>x*pzoom+ppanX, wy=y=>H-(y*pzoom+ppanY);  // flip Y for CAD coords
+
+  pc.clearRect(0,0,W,H);
+  pc.fillStyle='#0B0C10'; pc.fillRect(0,0,W,H);
+
+  // Background grid
+  pc.strokeStyle='#141619'; pc.lineWidth=.5;
+  const gridSp=50*pzoom; const gox=ppanX%gridSp, goy=(H-ppanY)%gridSp;
+  for(let x=gox;x<W;x+=gridSp){pc.beginPath();pc.moveTo(x,0);pc.lineTo(x,H);pc.stroke();}
+  for(let y=goy;y<H;y+=gridSp){pc.beginPath();pc.moveTo(0,y);pc.lineTo(W,y);pc.stroke();}
+
+  pc.save();
+
+  // Polylines
+  if(document.getElementById('pShowAlign').checked){
+    for(const pl of (inv.polylines||[])){
+      if(!pl.vertices||pl.vertices.length<2) continue;
+      const isAlign=pl.layer?.toUpperCase().includes('TUYEN')||pl.layer?.toUpperCase().includes('ALIGN');
+      pc.strokeStyle = isAlign?'#18C99A':'#303542';
+      pc.lineWidth   = isAlign?2.5:.8;
+      pc.beginPath(); pc.moveTo(wx(pl.vertices[0][0]),wy(pl.vertices[0][1]));
+      for(const v of pl.vertices.slice(1)) pc.lineTo(wx(v[0]),wy(v[1]));
+      pc.stroke();
+      // Vertex dots on alignment
+      if(isAlign){
+        pc.fillStyle='#18C99A80';
+        for(const v of pl.vertices){
+          pc.beginPath(); pc.arc(wx(v[0]),wy(v[1]),3,0,Math.PI*2); pc.fill();
+        }
+      }
+    }
+  }
+
+  // Crossing lines
+  if(document.getElementById('pShowCross').checked){
+    for(const ln of (inv.lines||[])){
+      if(!ln.vertices||ln.vertices.length<2) continue;
+      const lu=ln.layer?.toUpperCase()||'';
+      pc.strokeStyle=lu.includes('DIEN')||lu.includes('POWER')?'#E8C240':
+                     lu.includes('NUOC')||lu.includes('WATER')?'#4A9EE8':'#8B7FE8';
+      pc.lineWidth=1.5; pc.setLineDash([5,3]);
+      pc.beginPath(); pc.moveTo(wx(ln.vertices[0][0]),wy(ln.vertices[0][1]));
+      for(const v of ln.vertices.slice(1)) pc.lineTo(wx(v[0]),wy(v[1]));
+      pc.stroke(); pc.setLineDash([]);
+    }
+  }
+
+  // Inserts (manhole blocks)
+  if(document.getElementById('pShowBlocks').checked){
+    for(const ins of (inv.inserts||[])){
+      const x=wx(ins.x), y=wy(ins.y), r=Math.max(3,8*pzoom);
+      pc.fillStyle='rgba(233,104,48,.25)'; pc.strokeStyle='#E96830'; pc.lineWidth=1.5;
+      pc.beginPath(); pc.arc(x,y,r,0,Math.PI*2); pc.fill(); pc.stroke();
+      pc.strokeStyle='#E96830'; pc.lineWidth=1;
+      pc.beginPath(); pc.moveTo(x-r,y); pc.lineTo(x+r,y); pc.stroke();
+      pc.beginPath(); pc.moveTo(x,y-r); pc.lineTo(x,y+r); pc.stroke();
+      if(pzoom>0.5){
+        pc.fillStyle='#E96830'; pc.font=`${Math.max(9,10*pzoom)}px "JetBrains Mono"`;
+        pc.fillText(ins.block_name?.substring(0,8)||'BLK', x+r+2, y+3);
+      }
+    }
+  }
+
+  // Text labels
+  if(document.getElementById('pShowTexts').checked){
+    for(const txt of (inv.texts||[]).slice(0,200)){
+      const x=wx(txt.x), y=wy(txt.y);
+      pc.fillStyle='#8B7FE860'; pc.font=`${Math.max(8,9*pzoom)}px "JetBrains Mono"`;
+      pc.fillText(txt.text?.substring(0,20)||'', x+2, y);
+    }
+  }
+
+  // Alignment highlight (selected)
+  if(profileData._meta){
+    const selLayer=profileData._meta.alignment?.layer;
+    for(const pl of (inv.polylines||[])){
+      if(pl.layer!==selLayer||!pl.vertices||pl.vertices.length<2) continue;
+      pc.strokeStyle='rgba(24,201,154,.4)'; pc.lineWidth=6*pzoom;
+      pc.beginPath(); pc.moveTo(wx(pl.vertices[0][0]),wy(pl.vertices[0][1]));
+      for(const v of pl.vertices.slice(1)) pc.lineTo(wx(v[0]),wy(v[1]));
+      pc.stroke();
+    }
+  }
+
+  pc.restore();
+
+  // Info overlay
+  const meta=profileData._meta;
+  if(meta){
+    document.getElementById('planInfo').textContent =
+      `Layer: ${meta.alignment.layer} · ${meta.alignment.length.toFixed(1)}m · `+
+      `${meta.entity_counts.polylines}pl · ${meta.entity_counts.inserts}ins · ${meta.entity_counts.texts}txt`;
+  }
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function goTab(name, el) {
+  const tabs = {profile:'tabProfile', plan:'tabPlan', table:'tabTable', structs:'tabStructs'};
+  Object.entries(tabs).forEach(([k,id]) => {
+    const div=document.getElementById(id);
+    if(div) div.style.display = k===name ? (k==='profile'||k==='plan'?'flex':'block') : 'none';
+  });
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(name==='profile') setTimeout(draw,40);
+  if(name==='plan') setTimeout(()=>{initPlanCanvas();drawPlan();},40);
+}
+
+// ── TOOLTIP ──────────────────────────────────────────────────────────────────
+function showTT(mx, my, pt) {
+  const tt=document.getElementById('tt');
+  const fields=[['C.Đ mặt đất',pt.ground_elev],['C.Đ thiết kế',pt.design_elev],
+                ['Chiều sâu',pt.cover_depth],['M.N ngầm',pt.groundwater_elev],['Đáy móng',pt.foundation_elev]];
+  const src = profileData?._source === 'cad' ? 'CAD mặt bằng' : profileData?._source === 'merge' ? 'CAD+Excel merge' : 'Excel survey';
+  tt.innerHTML=`<div class="tt-st">${pt.station_label}</div>`+
+    fields.filter(([,v])=>v!=null).map(([k,v])=>
+      `<div class="tt-row"><span class="tt-k">${k}</span><span class="tt-v">${(+v).toFixed(3)}m</span></div>`
+    ).join('')+
+    `<div class="tt-src">Nguồn: ${src}</div>`;
+  const cw=document.getElementById('cvwrap').clientWidth;
+  tt.style.left=(mx+170>cw?mx-175:mx+10)+'px';
+  tt.style.top=(my-8)+'px'; tt.classList.add('show');
+}
+function hideTT(){document.getElementById('tt').classList.remove('show');}
+
+// ── PIPELINE HELPERS ──────────────────────────────────────────────────────────
+function setPipeStep(n, state) {
+  const el=document.getElementById(`ps${n}`);
+  if(el){ el.className='pipe-step '+state; }
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────────
+
+// Core download helpers
+function dlBlob(blob, name) {
+  console.log('[dlBlob] name:', name, 'size:', blob.size, 'type:', blob.type);
+  if (typeof window._nativeSave === 'function') {
+    console.log('[dlBlob] Using Electron native save dialog');
+    window._nativeSave(blob, name).then(p => { if(p) toast('Đã lưu: '+p,'success'); }).catch(e=>{console.error('[dlBlob] native save error:',e);_dlFallback(blob,name);});
+    return;
+  }
+  _dlFallback(blob, name);
+}
+function _dlFallback(blob, name) {
+  // Convert Blob → base64 data: URI via FileReader (works for all file sizes)
+  const reader = new FileReader();
+  reader.onload = (e) => _showSavePanel(e.target.result, name, blob.size);
+  reader.onerror = () => toast('Không đọc được file: ' + name, 'error');
+  reader.readAsDataURL(blob);
+}
+
+function _showSavePanel(dataUrl, name, size) {
+  // Remove existing panels
+  document.querySelectorAll('.save-panel').forEach(p => p.remove());
+  
+  const ext = name.split('.').pop().toLowerCase();
+  const icon = {pdf:'📄', dxf:'📐', xlsx:'📊', csv:'📋'}[ext] || '💾';
+  const sizeStr = size > 1024*1024 ? (size/1024/1024).toFixed(1)+'MB' : Math.round(size/1024)+'KB';
+  
+  const panel = document.createElement('div');
+  panel.className = 'save-panel';
+  panel.style.cssText = [
+    'position:fixed', 'bottom:20px', 'right:20px', 'z-index:99999',
+    'background:#13151B', 'border:1.5px solid #18C99A', 'border-radius:12px',
+    'padding:16px 18px', 'font-family:Inter,sans-serif', 'font-size:12px',
+    'color:#ECEAE2', 'box-shadow:0 12px 40px rgba(0,0,0,.7)', 'min-width:260px',
+    'animation:slideIn .2s ease'
+  ].join(';');
+
+  // For PDF: open in new tab (Chrome can Save As from there)
+  // For others: use data: URI download link (bypasses localhost block)
+  const isPdf = ext === 'pdf';
+  const actionHtml = isPdf
+    ? `<a href="${dataUrl}" target="_blank"
+         style="display:block;background:#0F8F6E;color:#fff;padding:9px 14px;
+                border-radius:7px;text-align:center;text-decoration:none;
+                font-weight:600;font-size:12px;margin-bottom:6px"
+         onclick="setTimeout(()=>this.closest('.save-panel').remove(),300)">
+         🔍 Mở PDF — rồi Cmd+S để lưu
+       </a>`
+    : `<a href="${dataUrl}" download="${name}"
+         style="display:block;background:#0F8F6E;color:#fff;padding:9px 14px;
+                border-radius:7px;text-align:center;text-decoration:none;
+                font-weight:600;font-size:12px;margin-bottom:6px"
+         onclick="setTimeout(()=>this.closest('.save-panel').remove(),300)">
+         ⬇ Tải ${name}
+       </a>`;
+
+  panel.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <span style="font-weight:600;color:#18C99A">${icon} File sẵn sàng</span>
+      <span style="cursor:pointer;color:#636068;font-size:16px;line-height:1"
+            onclick="this.closest('.save-panel').remove()">×</span>
+    </div>
+    <div style="font-size:11px;color:#A8A49C;margin-bottom:10px">
+      <strong style="color:#ECEAE2">${name}</strong><br>
+      <span style="font-size:10px">${sizeStr}</span>
+    </div>
+    ${actionHtml}
+    <div style="font-size:10px;color:#636068;text-align:center">
+      ${isPdf ? 'Mở → Cmd+S → Lưu file' : 'Click nút để tải về máy'}
+    </div>`;
+
+  document.body.appendChild(panel);
+  // Auto-click the download link immediately
+  const link = panel.querySelector('a');
+  if (link) setTimeout(() => link.click(), 100);
+  // Auto-remove after 60s
+  setTimeout(() => { if(panel.parentNode) panel.remove(); }, 60000);
+}
+function dl(blob, name) { dlBlob(blob, name); }  // backward compat
+
+// Decode base64 → Blob → download (bypasses macOS localhost download blocking)
+function dlBase64(b64, filename, mime) {
+  try {
+    console.log('[dlBase64] Decoding', filename, 'mime:', mime, 'b64 len:', b64.length);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], {type: mime || 'application/octet-stream'});
+    console.log('[dlBase64] Blob created, size:', blob.size);
+    dlBlob(blob, filename);
+  } catch(e) {
+    console.error('[dlBase64] Error:', e);
+    toast('Lỗi decode file: '+e.message, 'error');
+  }
+}
+
+// Smart export: handles both base64-JSON (new) and FileResponse (fallback)
+// Trigger a real HTTP download without leaving the page
+// Uses hidden <a> with direct URL - works for same-origin localhost
+function _triggerDownload(url) {
+  // Same-origin now (API='') → browser honors Content-Disposition: attachment.
+  // Use hidden iframe so the page never navigates.
+  let iframe = document.getElementById('_dl_iframe');
+  if (!iframe) {
+    iframe = document.createElement('iframe');
+    iframe.id = '_dl_iframe';
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+  }
+  iframe.src = url;
+
+  // Also show a manual click-to-download panel as a guaranteed fallback
+  _showLinkPanel(url);
+}
+
+function _showLinkPanel(url) {
+  const filename = decodeURIComponent(url.split('/').pop() || 'file');
+  let panel = document.getElementById('_dl_panel');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = '_dl_panel';
+    panel.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:99999;background:#13151B;border:1px solid #18C99A;border-radius:11px;padding:14px 18px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-family:Inter,sans-serif;color:#ECEAE2;max-width:320px';
+    document.body.appendChild(panel);
+  }
+  panel.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <div style="width:8px;height:8px;border-radius:50%;background:#18C99A"></div>
+      <div style="font-weight:600;font-size:13px">File sẵn sàng</div>
+      <div style="margin-left:auto;cursor:pointer;color:#A8A49C" onclick="this.parentElement.parentElement.remove()">×</div>
+    </div>
+    <div style="font-size:11px;color:#A8A49C;margin-bottom:10px;word-break:break-all">Nếu tải về không tự xuống, bấm nút dưới:</div>
+    <a href="${url}" download
+       style="display:block;text-align:center;padding:8px 14px;background:#18C99A;color:#0B0C10;border-radius:7px;text-decoration:none;font-weight:600;font-size:12px">
+      ⬇ Tải ngay
+    </a>`;
+  setTimeout(() => { panel && panel.remove && panel.remove(); }, 15000);
+}
+
+async function _exportAPI(endpoint, payload, fallbackName) {
+  const profile = cleanProfile(profileData);
+  if (!profile?.points?.length) throw new Error('Chưa có dữ liệu profile');
+
+  const r = await fetch(`${API}${endpoint}`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  }).catch(e => { throw new Error('Không kết nối được backend: ' + e.message); });
+
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({detail: r.statusText}));
+    throw new Error(e.detail || 'Export thất bại');
+  }
+
+  const d = await r.json();
+  
+  if (d.download_id) {
+    _triggerDownload(`${API}/download/${d.download_id}`);
+    return;
+  }
+  
+  // Fallback: old base64 approach
+  if (d.data) {
+    _showSavePanel(`data:${d.mime||'application/octet-stream'};base64,${d.data}`,
+                   d.filename || fallbackName, Math.round(d.data.length * 0.75));
+  }
+}
+
+// Strip internal fields before sending profile to backend API
+function cleanProfile(p) {
+  if (!p) return null;
+  return {
+    points:     p.points     || [],
+    slopes:     p.slopes     || [],
+    structures: p.structures || [],
+    crossings:  p.crossings  || [],
+    stats:      p.stats      || {},
+  };
+}
+
+async function xPDF(){
+  if(!profileData) return toast('Chưa có dữ liệu','error');
+  setStatus('loading','Đang tạo PDF...');
+  try{
+    const sheetLenEl = document.getElementById('sheetLen');
+    const sheetLen = sheetLenEl && sheetLenEl.value ? parseFloat(sheetLenEl.value) : null;
+    const payload = {profile:cleanProfile(profileData),settings:getSettings()};
+    if(sheetLen) payload.sheet_length_m = sheetLen;
+    await _exportAPI('/api/export-pdf',payload,'infraprofile_trachdoc.pdf');
+    const msg = sheetLen ? `PDF nhiều tờ (${sheetLen}m/tờ) xuất xong` : 'PDF xuất xong';
+    setStatus('ok',msg); toast(msg,'success');
+  }catch(e){setStatus('error',e.message);toast('Lỗi PDF: '+e.message,'error');}
+}
+
+async function xHydraulics(){
+  if(!profileData) return toast('Chưa có dữ liệu','error');
+  const slopes = profileData.slopes || [];
+  if(!slopes.length) return toast('Không có đoạn dốc để tính','error');
+  _showHydraulicsForm();
+}
+
+function _showHydraulicsForm(){
+  let m = document.getElementById('_hyd_form');
+  if(m) m.remove();
+  const prev = JSON.parse(localStorage.getItem('ip_hyd_prefs')||'{}');
+  m = document.createElement('div');
+  m.id = '_hyd_form';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
+  m.innerHTML = `
+    <form id="_hyd_form_inner" style="background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:20px;width:340px;box-shadow:0 12px 40px rgba(0,0,0,.6);color:var(--text)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <b style="color:var(--purple);font-size:14px">💧 Thủy lực Manning</b>
+        <span style="cursor:pointer;font-size:18px;color:var(--text3)" onclick="document.getElementById('_hyd_form').remove()">×</span>
+      </div>
+      <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Đường kính ống (mm)</label>
+      <input type="number" id="_h_D" value="${prev.D||500}" min="50" step="10" style="width:100%;padding:7px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);margin-bottom:10px;font-size:12px"/>
+      <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Vật liệu</label>
+      <select id="_h_mat" style="width:100%;padding:7px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);margin-bottom:10px;font-size:12px">
+        ${['concrete','pvc','hdpe','cast_iron','ductile','steel','brick'].map(x=>`<option value="${x}"${x===(prev.mat||'concrete')?' selected':''}>${x}</option>`).join('')}
+      </select>
+      <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Chế độ dòng</label>
+      <select id="_h_mode" style="width:100%;padding:7px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);margin-bottom:10px;font-size:12px" onchange="document.getElementById('_h_Q_row').style.display=this.value==='target'?'block':'none'">
+        <option value="full"${(prev.mode||'full')==='full'?' selected':''}>Chạy đầy ống (capacity)</option>
+        <option value="target"${prev.mode==='target'?' selected':''}>Theo Q thiết kế</option>
+      </select>
+      <div id="_h_Q_row" style="display:${prev.mode==='target'?'block':'none'}">
+        <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Lưu lượng thiết kế (L/s)</label>
+        <input type="number" id="_h_Q" value="${prev.Q||100}" min="0" step="10" style="width:100%;padding:7px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);margin-bottom:10px;font-size:12px"/>
+      </div>
+      <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Manning n (để trống = mặc định theo vật liệu)</label>
+      <input type="number" id="_h_n" value="${prev.n||''}" step="0.001" placeholder="0.013" style="width:100%;padding:7px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);margin-bottom:14px;font-size:12px"/>
+      <div style="display:flex;gap:8px">
+        <button type="button" onclick="document.getElementById('_hyd_form').remove()" style="flex:1;padding:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:7px;cursor:pointer;font-size:12px">Huỷ</button>
+        <button type="submit" style="flex:2;padding:9px;background:var(--purple);color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600">Tính</button>
+      </div>
+    </form>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if(e.target===m) m.remove(); });
+  document.getElementById('_hyd_form_inner').addEventListener('submit', async e => {
+    e.preventDefault();
+    const D = parseFloat(document.getElementById('_h_D').value);
+    const mat = document.getElementById('_h_mat').value;
+    const mode = document.getElementById('_h_mode').value;
+    const Q = parseFloat(document.getElementById('_h_Q').value);
+    const nRaw = document.getElementById('_h_n').value.trim();
+    localStorage.setItem('ip_hyd_prefs', JSON.stringify({D, mat, mode, Q, n:nRaw}));
+    m.remove();
+    setStatus('loading','Đang tính thủy lực Manning...');
+    try {
+      const payload = {profile:cleanProfile(profileData), pipe_diameter_mm:D, material:mat, design_flow_mode:mode};
+      if (mode === 'target') payload.design_flow_lps = Q;
+      if (nRaw) payload.manning_n = parseFloat(nRaw);
+      const r = await fetch(`${API}/api/hydraulics`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      if(!r.ok) throw new Error((await r.json()).detail||'Lỗi tính toán');
+      const d = await r.json();
+      _lastHydraulics = d;
+      _showHydraulicsPanel(d);
+      setStatus('ok','Tính thủy lực xong');
+    } catch(e) { setStatus('error',e.message); toast('Lỗi: '+e.message,'error'); }
+  });
+  setTimeout(() => document.getElementById('_h_D')?.focus(), 50);
+}
+
+let _lastHydraulics = null;
+async function xHydraulicsCSV(){
+  const d = _lastHydraulics;
+  if(!d) return toast('Hãy tính thủy lực trước','error');
+  const p = d.params;
+  const header = ['Lý trình từ','Lý trình đến','Chiều dài (m)','Độ dốc',
+    'Q đầy (L/s)','v đầy (m/s)','h/D','v thực (m/s)','Tình trạng','Ghi chú'];
+  const meta = [
+    `# Thủy lực Manning – D=${p.pipe_diameter_mm}mm, vật liệu=${p.material}, n=${p.manning_n}`,
+    `# TCVN: v ≥ ${p.v_min_required} m/s, v ≤ ${p.v_max_allowed} m/s, h/D ≤ ${p.h_over_D_max}`,
+    `# Chế độ dòng thiết kế: ${p.design_flow_mode}${p.design_flow_lps?` (Q=${p.design_flow_lps} L/s)`:''}`,
+    `# Tổng kết: ĐẠT=${d.summary.pass}, CẢNH BÁO=${d.summary.warn}, VI PHẠM=${d.summary.fail}/${d.summary.total}`,
+  ].join('\n');
+  const rows = d.segments.map(s => [
+    s.from_station, s.to_station, s.length,
+    `${s.slope}${s.slope_unit==='permille'?'‰':'%'}`,
+    s.Q_full_lps, s.v_full,
+    s.h_over_D==null?'':s.h_over_D,
+    s.v_actual,
+    s.status==='pass'?'ĐẠT':(s.status==='warn'?'CẢNH BÁO':'VI PHẠM'),
+    (s.issues||[]).join('; ').replace(/,/g,';')
+  ].map(v => typeof v==='string' && v.includes(',') ? `"${v}"` : v).join(','));
+  const csv = meta + '\n' + header.join(',') + '\n' + rows.join('\n');
+  try {
+    const r = await fetch(`${API}/api/export-csv`, {
+      method: 'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({csv_data: csv, filename: 'infraprofile_thuyluc.csv'})
+    });
+    if(!r.ok) throw new Error('Không lưu được file');
+    const j = await r.json();
+    _triggerDownload(`${API}/download/${j.download_id}`);
+    toast('Đã xuất CSV thủy lực','success');
+  } catch(e){ toast('Lỗi: '+e.message,'error'); }
+}
+
+function _showHydraulicsPanel(d){
+  let panel = document.getElementById('_hyd_panel');
+  if(!panel){
+    panel = document.createElement('div');
+    panel.id = '_hyd_panel';
+    panel.style.cssText = 'position:fixed;top:60px;right:20px;width:480px;max-height:75vh;overflow:auto;z-index:9999;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:16px;box-shadow:0 8px 32px rgba(0,0,0,.6);font-family:Inter,sans-serif;color:var(--text);font-size:12px';
+    document.body.appendChild(panel);
+  }
+  const s = d.summary, p = d.params;
+  const statusColor = st => st==='pass'?'#18C99A':(st==='warn'?'#E8C240':'#E84A4A');
+  const statusText = st => st==='pass'?'OK':(st==='warn'?'Cảnh báo':'Vi phạm');
+  panel.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div><b style="font-size:14px;color:var(--purple)">💧 Thủy lực Manning</b>
+        <div style="font-size:10px;color:var(--text3)">D=${p.pipe_diameter_mm}mm · ${p.material} · n=${p.manning_n}</div></div>
+      <div style="cursor:pointer;font-size:18px;color:var(--text3)" onclick="this.parentElement.parentElement.remove()">×</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
+      <div style="background:#E1F5EE20;border-radius:6px;padding:6px;text-align:center"><b style="font-size:16px;color:#18C99A">${s.pass}</b><div style="font-size:9px;color:var(--text3)">ĐẠT</div></div>
+      <div style="background:#FAEEDA20;border-radius:6px;padding:6px;text-align:center"><b style="font-size:16px;color:#E8C240">${s.warn}</b><div style="font-size:9px;color:var(--text3)">CẢNH BÁO</div></div>
+      <div style="background:#FEE20;border-radius:6px;padding:6px;text-align:center"><b style="font-size:16px;color:#E84A4A">${s.fail}</b><div style="font-size:9px;color:var(--text3)">VI PHẠM</div></div>
+    </div>
+    <div style="font-size:10px;color:var(--text3);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span>v: ${s.v_min}–${s.v_max} m/s (tb ${s.v_avg}) · Q max: ${s.Q_max_lps} L/s · TCVN v≥0.7, h/D≤0.75</span>
+      <button onclick="xHydraulicsCSV()" style="padding:4px 10px;background:var(--purple);color:#fff;border:none;border-radius:5px;font-size:10px;cursor:pointer;white-space:nowrap">⬇ CSV</button>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:10.5px">
+      <thead style="position:sticky;top:0;background:var(--bg3)">
+        <tr><th style="text-align:left;padding:4px">Đoạn</th><th>i</th><th>Q (L/s)</th><th>v (m/s)</th><th>h/D</th><th>Tình trạng</th></tr>
+      </thead>
+      <tbody>
+      ${d.segments.map(seg=>`
+        <tr style="border-top:1px solid var(--border)">
+          <td style="padding:4px">${seg.from_station.toFixed(0)}–${seg.to_station.toFixed(0)}</td>
+          <td>${seg.slope}${seg.slope_unit==='permille'?'‰':'%'}</td>
+          <td>${seg.Q_full_lps}</td>
+          <td>${seg.v_full}</td>
+          <td>${seg.h_over_D==null?'–':seg.h_over_D.toFixed(2)}</td>
+          <td><span style="color:${statusColor(seg.status)};font-weight:600">${statusText(seg.status)}</span>
+            ${seg.issues.length?`<div style="font-size:9px;color:var(--text3);margin-top:2px">${seg.issues.join('<br>')}</div>`:''}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+// ── AUTO-DESIGN (Tự thiết kế) ─────────────────────────────────────────────
+async function xAutoDesign(){
+  if(!profileData) return toast('Chưa có dữ liệu','error');
+  _showAutoDesignForm();
+}
+function _showAutoDesignForm(){
+  document.getElementById('_ad_form')?.remove();
+  const prev = JSON.parse(localStorage.getItem('ip_autodesign_prefs')||'{}');
+  const m = document.createElement('div');
+  m.id = '_ad_form';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
+  m.innerHTML = `
+    <form id="_ad_inner" style="background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:20px;width:360px;box-shadow:0 12px 40px rgba(0,0,0,.6);color:var(--text)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <b style="color:#E8C240;font-size:14px">✨ Tự thiết kế trắc dọc</b>
+        <span style="cursor:pointer;font-size:18px;color:var(--text3)" onclick="document.getElementById('_ad_form').remove()">×</span>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5">
+        Tự sinh đường thiết kế theo đường đất tự nhiên, đảm bảo chiều sâu chôn ống và giới hạn độ dốc.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <label style="font-size:11px;color:var(--text3)">Chiều sâu mục tiêu (m)
+          <input type="number" id="_ad_tgt" value="${prev.target_cover_m||1.5}" step="0.1" min="0.3" style="width:100%;margin-top:2px;padding:6px;border-radius:5px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px"/></label>
+        <label style="font-size:11px;color:var(--text3)">Chiều sâu tối thiểu (m)
+          <input type="number" id="_ad_min" value="${prev.min_cover_m||0.7}" step="0.1" min="0.3" style="width:100%;margin-top:2px;padding:6px;border-radius:5px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px"/></label>
+        <label style="font-size:11px;color:var(--text3)">Chiều sâu tối đa (m)
+          <input type="number" id="_ad_max" value="${prev.max_cover_m||6.0}" step="0.1" min="1" style="width:100%;margin-top:2px;padding:6px;border-radius:5px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px"/></label>
+        <label style="font-size:11px;color:var(--text3)">Hướng dòng chảy
+          <select id="_ad_dir" style="width:100%;margin-top:2px;padding:6px;border-radius:5px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px">
+            <option value="forward"${(prev.flow_direction||'forward')==='forward'?' selected':''}>Xuôi (Lý trình tăng)</option>
+            <option value="reverse"${prev.flow_direction==='reverse'?' selected':''}>Ngược</option>
+          </select></label>
+        <label style="font-size:11px;color:var(--text3)">i min (‰)
+          <input type="number" id="_ad_smin" value="${prev.min_slope_permille||3.0}" step="0.5" min="0" style="width:100%;margin-top:2px;padding:6px;border-radius:5px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px"/></label>
+        <label style="font-size:11px;color:var(--text3)">i max (‰)
+          <input type="number" id="_ad_smax" value="${prev.max_slope_permille||50.0}" step="1" min="1" style="width:100%;margin-top:2px;padding:6px;border-radius:5px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px"/></label>
+      </div>
+      <div style="background:var(--bg3);padding:8px 10px;border-radius:6px;margin-top:12px;font-size:10px;color:var(--text3);line-height:1.5">
+        ⚠️ Cảnh báo: hệ thống sẽ ghi đè cao độ thiết kế hiện tại. Nên Lưu dự án (.ipj) trước.
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button type="button" onclick="document.getElementById('_ad_form').remove()" style="flex:1;padding:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:7px;cursor:pointer;font-size:12px">Huỷ</button>
+        <button type="submit" style="flex:2;padding:9px;background:#E8C240;color:#0B0C10;border:none;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600">Tự thiết kế</button>
+      </div>
+    </form>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if(e.target===m) m.remove(); });
+  document.getElementById('_ad_inner').addEventListener('submit', async e => {
+    e.preventDefault();
+    const payload = {
+      profile: cleanProfile(profileData),
+      target_cover_m: +document.getElementById('_ad_tgt').value,
+      min_cover_m: +document.getElementById('_ad_min').value,
+      max_cover_m: +document.getElementById('_ad_max').value,
+      min_slope_permille: +document.getElementById('_ad_smin').value,
+      max_slope_permille: +document.getElementById('_ad_smax').value,
+      flow_direction: document.getElementById('_ad_dir').value,
+    };
+    localStorage.setItem('ip_autodesign_prefs', JSON.stringify({
+      target_cover_m: payload.target_cover_m, min_cover_m: payload.min_cover_m, max_cover_m: payload.max_cover_m,
+      min_slope_permille: payload.min_slope_permille, max_slope_permille: payload.max_slope_permille,
+      flow_direction: payload.flow_direction
+    }));
+    m.remove();
+    setStatus('loading','Đang tự thiết kế...');
+    try {
+      const r = await fetch(`${API}/api/auto-design`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      if(!r.ok) throw new Error((await r.json()).detail||'Lỗi tự thiết kế');
+      const d = await r.json();
+      const preserved = {structures: profileData.structures, crossings: profileData.crossings, _source: profileData._source, _meta: profileData._meta};
+      profileData = {...d.profile, ...preserved};
+      profileData._demo = false;
+      scheduleAutosave();
+      if (typeof drawProfile === 'function') drawProfile();
+      if (typeof showProfile === 'function') showProfile(profileData._source || 'excel', profileData._meta);
+      const diag = d.diagnostics || {};
+      const msg = `Tự thiết kế xong · ${diag.adjusted_points||0} điểm điều chỉnh · ${(diag.infeasible_segments||[]).length} đoạn khó`;
+      setStatus('ok', msg); toast(msg,'success');
+    } catch(e){ setStatus('error',e.message); toast('Lỗi: '+e.message,'error'); }
+  });
+}
+
+// ── UNIFIED EXCEL REPORT ──────────────────────────────────────────────────
+async function xReportXlsx(){
+  if(!profileData) return toast('Chưa có dữ liệu','error');
+  setStatus('loading','Đang tạo báo cáo Excel...');
+  try{
+    const body = {profile: cleanProfile(profileData)};
+    if (_lastHydraulics) body.hydraulics = _lastHydraulics;
+    if (typeof validationData !== 'undefined' && validationData) body.validation = validationData;
+    const r = await fetch(`${API}/api/export-report-xlsx`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok) throw new Error((await r.json()).detail||'Lỗi tạo báo cáo');
+    const j = await r.json();
+    _triggerDownload(`${API}/download/${j.download_id}`);
+    setStatus('ok','Xuất báo cáo xong');
+    toast('Đã xuất báo cáo Excel','success');
+  }catch(e){setStatus('error',e.message);toast('Lỗi: '+e.message,'error');}
+}
+
+// ── PROJECT SAVE / LOAD (.ipj) ────────────────────────────────────────────
+function xSaveProject(){
+  if(!profileData) return toast('Chưa có dữ liệu','error');
+  const bundle = {
+    format: 'infraprofile-project',
+    version: 1,
+    saved_at: new Date().toISOString(),
+    profile: cleanProfile(profileData),
+    annotations: profileData._annotations || [],
+    hydraulics: _lastHydraulics || null,
+    validation: (typeof validationData!=='undefined'? validationData : null) || null,
+  };
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `infraprofile_${new Date().toISOString().slice(0,10)}.ipj`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  toast('Đã lưu dự án','success');
+}
+
+async function xLoadProject(file){
+  if(!file) return;
+  try{
+    const text = await file.text();
+    const bundle = JSON.parse(text);
+    if (bundle.format !== 'infraprofile-project') throw new Error('File không phải dự án InfraProfile');
+    profileData = bundle.profile;
+    profileData._demo = false;
+    if (bundle.annotations?.length) profileData._annotations = bundle.annotations;
+    if (bundle.hydraulics) _lastHydraulics = bundle.hydraulics;
+    if (bundle.validation && typeof validationData !== 'undefined') { validationData = bundle.validation; if(typeof renderValidation==='function') renderValidation(); }
+    scheduleAutosave();
+    if (typeof showProfile === 'function') showProfile(profileData._source || 'excel', profileData._meta);
+    if (typeof drawProfile === 'function') drawProfile();
+    toast(`Đã mở dự án · ${profileData.points?.length||0} điểm`,'success');
+    setStatus('ok','Mở dự án xong');
+  }catch(e){toast('Lỗi mở dự án: '+e.message,'error');}
+}
+
+// ── STATION SEARCH / JUMP ────────────────────────────────────────────────
+function xJumpToStation(){
+  if(!profileData?.points?.length) return toast('Chưa có dữ liệu','error');
+  const m = document.createElement('div');
+  m.id = '_jump_modal';
+  m.style.cssText = 'position:fixed;top:25%;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:14px;width:320px;z-index:10000;box-shadow:0 10px 32px rgba(0,0,0,.5);font-family:Inter,sans-serif;color:var(--text)';
+  const pts = profileData.points;
+  m.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <b style="font-size:13px;color:var(--teal)">🎯 Tới lý trình</b>
+      <span style="cursor:pointer;color:var(--text3)" onclick="this.parentElement.parentElement.remove()">×</span>
+    </div>
+    <input id="_jump_input" placeholder="VD: 0+150 hoặc 150" autofocus
+      style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px;font-family:JetBrains Mono,monospace"/>
+    <div id="_jump_hits" style="margin-top:8px;max-height:200px;overflow:auto"></div>`;
+  document.body.appendChild(m);
+  const inp = document.getElementById('_jump_input');
+  const hits = document.getElementById('_jump_hits');
+  const render = q => {
+    const qn = parseFloat(q.replace(/[+]/g,''));
+    const matches = isNaN(qn)
+      ? pts.filter(p => (p.station_label||'').includes(q)).slice(0,10)
+      : pts.map(p => ({p, d: Math.abs(p.station - qn)})).sort((a,b)=>a.d-b.d).slice(0,5).map(x=>x.p);
+    hits.innerHTML = matches.map((p,i) => `
+      <div class="_jh" data-st="${p.station}" style="padding:6px 8px;border-radius:5px;cursor:pointer;font-size:11px;${i===0?'background:var(--bg3)':''}">
+        <b style="color:var(--teal)">${p.station_label||p.station}</b>
+        · đất ${p.ground_elev?.toFixed?.(2)||'-'}m · TK ${p.design_elev?.toFixed?.(2)||'-'}m
+      </div>`).join('');
+    [...hits.querySelectorAll('._jh')].forEach(el => el.onclick = () => {
+      const st = +el.dataset.st;
+      _highlightStation(st);
+      m.remove();
+    });
+  };
+  inp.addEventListener('input', e => render(e.target.value));
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Escape') m.remove();
+    if (e.key === 'Enter') { const first = hits.querySelector('._jh'); if(first) first.click(); }
+  });
+  render('');
+}
+
+function _highlightStation(station){
+  window._highlightedStation = station;
+  if (typeof drawProfile === 'function') drawProfile();
+  toast(`Đến lý trình ${station}`,'info');
+  setTimeout(()=>{ window._highlightedStation = null; if(typeof drawProfile==='function') drawProfile(); }, 3500);
+}
+
+// ── STATION ANNOTATIONS ──────────────────────────────────────────────────
+function xAddAnnotation(){
+  if(!profileData?.points?.length) return toast('Chưa có dữ liệu','error');
+  const stStr = prompt('Lý trình cần ghi chú (VD 150):');
+  if(stStr===null) return;
+  const st = parseFloat(stStr.replace(/[+]/g,''));
+  if(isNaN(st)) return toast('Lý trình không hợp lệ','error');
+  const text = prompt('Nội dung ghi chú:');
+  if(!text) return;
+  profileData._annotations = profileData._annotations || [];
+  profileData._annotations.push({station: st, text, created_at: Date.now()});
+  scheduleAutosave();
+  if (typeof drawProfile === 'function') drawProfile();
+  toast('Đã thêm ghi chú','success');
+}
+
+async function xShareLink(){
+  if(!profileData) return toast('Chưa có dữ liệu','error');
+  const title = prompt('Tiêu đề chia sẻ:', 'Trắc dọc tuyến');
+  if(title===null) return;
+  const days = parseInt(prompt('Số ngày hiệu lực (30 = 1 tháng):', '30'), 10) || 30;
+  setStatus('loading','Đang tạo link chia sẻ...');
+  try{
+    const r = await fetch(`${API}/api/share`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        profile:cleanProfile(profileData),
+        settings:getSettings(),
+        title:title||'Trắc dọc',
+        days_valid:days,
+      })
+    });
+    if(!r.ok) throw new Error((await r.json()).detail||'Lỗi tạo link');
+    const d = await r.json();
+    const shareUrl = `${location.origin}/s/${d.token}`;
+    _showShareLinkPanel(shareUrl, d);
+    setStatus('ok','Link tạo xong');
+  }catch(e){setStatus('error',e.message);toast('Lỗi: '+e.message,'error');}
+}
+
+function _showShareLinkPanel(url, info){
+  let panel = document.getElementById('_share_panel');
+  if(!panel){
+    panel = document.createElement('div');
+    panel.id = '_share_panel';
+    panel.style.cssText = 'position:fixed;top:60px;right:20px;width:420px;z-index:9999;background:var(--bg2);border:2px solid var(--teal);border-radius:12px;padding:16px;box-shadow:0 8px 32px rgba(0,0,0,.6);font-family:Inter,sans-serif;color:var(--text)';
+    document.body.appendChild(panel);
+  }
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(url)}`;
+  panel.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <b style="color:var(--teal);font-size:14px">🔗 Link chia sẻ công khai</b>
+      <div style="cursor:pointer;color:var(--text3)" onclick="this.parentElement.parentElement.remove()">×</div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:8px">
+      Ai có link đều xem được, không cần đăng nhập. Hết hạn: ${info.expires_at?new Date(info.expires_at).toLocaleDateString('vi-VN'):'vĩnh viễn'}
+    </div>
+    <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:10px">
+      <div style="flex:0 0 auto;background:#fff;border-radius:8px;padding:4px">
+        <img src="${qrSrc}" alt="QR" width="100" height="100" style="display:block;border-radius:4px" onerror="this.style.display='none'"/>
+      </div>
+      <div style="flex:1;min-width:0">
+        <input readonly value="${url}" id="_share_url"
+          style="width:100%;padding:8px;border-radius:7px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:11px;font-family:JetBrains Mono,monospace;margin-bottom:6px"/>
+        <div style="font-size:10px;color:var(--text3)">📱 Quét QR bằng camera điện thoại để mở</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button onclick="navigator.clipboard.writeText(document.getElementById('_share_url').value);this.textContent='✓ Đã copy';"
+        style="flex:1;padding:8px;background:var(--teal);color:#0B0C10;border:none;border-radius:7px;font-weight:600;cursor:pointer;font-size:12px">📋 Copy link</button>
+      <button onclick="window.open(document.getElementById('_share_url').value,'_blank')"
+        style="flex:1;padding:8px;background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:7px;cursor:pointer;font-size:12px">🌐 Mở thử</button>
+    </div>
+    <div style="font-size:10px;color:var(--text3);margin-top:10px;line-height:1.5">
+      Gửi link / QR cho PMU / chủ đầu tư. Họ mở bằng điện thoại không cần cài gì.
+    </div>`;
+}
+async function xDXF(){
+  if(!profileData) return toast('Chưa có dữ liệu','error');
+  setStatus('loading','Đang tạo DXF...');
+  try{
+    await _exportAPI('/api/export-dxf',{profile:cleanProfile(profileData),settings:getSettings()},'infraprofile_trachdoc.dxf');
+    setStatus('ok','DXF xuất xong'); toast('Xuất DXF thành công!','success');
+  }catch(e){setStatus('error',e.message);toast('Lỗi DXF: '+e.message,'error');}
+}
+async function xCSV(){
+  if(!profileData) return toast('Chưa có dữ liệu','error');
+  const cols=['station_label','ground_elev','design_elev','cover_depth','groundwater_elev','foundation_elev'];
+  const heads=['Lý trình','Cao độ đất','Cao độ TK','Chiều sâu','M.N ngầm','Đáy móng'];
+  let csv = heads.join(',') + '\n';
+  csv += profileData.points.map(p => cols.map(c => p[c]!=null?p[c]:'').join(',')).join('\n');
+  
+  // Send CSV to backend to get a real HTTP download URL
+  try {
+    const r = await fetch(`${API}/api/export-csv`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({csv_data: csv, filename: 'infraprofile_solieu.csv'})
+    });
+    if (r.ok) {
+      const d = await r.json();
+      if (d.download_id) {
+        _triggerDownload(`${API}/download/${d.download_id}`);
+        toast('Đang tải CSV...', 'success');
+        return;
+      }
+    }
+  } catch(e) {}
+  
+  // Fallback: _dlFallback with blob
+  _dlFallback(new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'}), 'infraprofile_solieu.csv');
+  toast('Xuất CSV xong','success');
+}
+async function xBOQ(){
+  if(!boqData) return toast('Tính khối lượng trước','error');
+  setStatus('loading','Tạo BOQ Excel...');
+  try{
+    await _exportAPI('/api/export-boq-excel',{boq:boqData},'infraprofile_boq.xlsx');
+    setStatus('ok','BOQ Excel xuất xong'); toast('BOQ Excel xuất thành công!','success');
+  }catch(e){setStatus('error',e.message);toast('Lỗi BOQ: '+e.message,'error');}
+}
+async function exportBOQExcel(){xBOQ();}  // alias used in Phase 4.5 panel
+
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function getSettings(){
+  return {
+    horizontal_scale: +document.getElementById('cfgHS').value,
+    vertical_scale:   +document.getElementById('cfgVS').value,
+    interpolation_step_m: +document.getElementById('cfgIS').value,
+    slope_unit: document.getElementById('cfgSU').value,
+    template_name: document.getElementById('cfgTmpl').value,
+  };
+}
+function fmtSt(m){ if(m==null)return'–'; const km=Math.floor(m/1e3),rem=m-km*1e3; return`${km}+${rem.toFixed(3).padStart(7,'0')}`; }
+function niceStep(a){ for(const s of[.05,.1,.2,.25,.5,1,2,2.5,5,10,20,50]) if(s>=a)return s; return 50; }
+function setStatus(type,msg){
+  const d=document.getElementById('sdot');
+  d.className='sdot'+(type==='loading'?' loading':type==='error'?' error':'');
+  document.getElementById('stext').textContent=msg;
+}
+function showToast(msg,type='info'){toast(msg,type);}
+function toast(msg,type='info'){
+  const w=document.getElementById('toasts'),d=document.createElement('div');
+  d.className='toast '+type; d.textContent=msg; w.appendChild(d);
+  setTimeout(()=>{d.style.opacity='0';d.style.transition='opacity .3s';setTimeout(()=>d.remove(),300);},3500);
+}
+
+window.addEventListener('load',()=>{ setTimeout(loadDemo,400); setTimeout(tryRestoreAutosave, 1200); });
+
+
+// ══════════════════════════════════════════════════════════════════
+// PHASE 4-5 ADDITIONS
+// ══════════════════════════════════════════════════════════════════
+
+// ── VALIDATION (Phase 4) ────────────────────────────────────────
+let validationData = null;
+
+async function runValidation() {
+  if (!profileData) { showToast('Tải profile trước', 'error'); return; }
+  setStatus('loading', 'Kiểm tra TCVN...');
+  try {
+    const r = await fetch(`${API}/api/validate`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({profile: cleanProfile(profileData), settings: getSettings()})
+    });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    validationData = await r.json();
+    renderValidation();
+    const s = validationData.summary;
+    const badge = document.getElementById('val-badge-count');
+    if (badge) { badge.textContent = s.total; badge.style.display = s.total > 0 ? '' : 'none'; }
+    setStatus(s.critical > 0 ? 'error' : 'ok', 
+      `Validation: ${s.critical} critical · ${s.warning} warning · ${s.info} info`);
+    showToast(`${s.critical} critical, ${s.warning} warning`, s.critical > 0 ? 'error' : 'success');
+  } catch(e) { setStatus('error', e.message); showToast(e.message, 'error'); }
+}
+
+function renderValidation() {
+  const el = document.getElementById('val-panel');
+  if (!el || !validationData) return;
+  const s = validationData.summary;
+  const srcColors = {critical:'var(--red)', warning:'var(--amber)', info:'var(--blue)'};
+  
+  let html = `
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px">
+    <div style="background:var(--bg3);border:1px solid ${s.critical>0?'var(--red)':'var(--border)'};border-radius:8px;padding:10px;text-align:center">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:500;color:${s.critical>0?'var(--red)':'var(--teal)'};line-height:1">${s.critical}</div>
+      <div style="font-size:9px;color:var(--text3);margin-top:2px;text-transform:uppercase">Critical</div></div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:500;color:var(--amber);line-height:1">${s.warning}</div>
+      <div style="font-size:9px;color:var(--text3);margin-top:2px;text-transform:uppercase">Warning</div></div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:500;color:var(--blue);line-height:1">${s.info}</div>
+      <div style="font-size:9px;color:var(--text3);margin-top:2px;text-transform:uppercase">Info</div></div>
+    <div style="background:var(--bg3);border:1px solid ${validationData.passed?'var(--teal)':'var(--red)'};border-radius:8px;padding:10px;text-align:center">
+      <div style="font-size:22px;font-weight:500;color:${validationData.passed?'var(--teal)':'var(--red)'};line-height:1">${validationData.passed?'✓':'✗'}</div>
+      <div style="font-size:9px;color:var(--text3);margin-top:2px">${validationData.passed?'PASSED':'FAILED'}</div></div>
+  </div>
+  <div style="font-size:10px;color:var(--text3);margin-bottom:10px">Tiêu chuẩn áp dụng: <strong style="color:var(--text2)">${validationData.standard}</strong></div>`;
+
+  const issues = validationData.issues;
+  if (!issues.length) {
+    html += '<div style="color:var(--teal);padding:20px;text-align:center;font-size:13px">✓ Không có issues – Profile đạt yêu cầu kỹ thuật</div>';
+  } else {
+    ['critical','warning','info'].forEach(sev => {
+      const grp = issues.filter(i => i.severity === sev);
+      if (!grp.length) return;
+      const colors = {critical:'var(--red)',warning:'var(--amber)',info:'var(--blue)'};
+      html += `<div style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border)">${sev.toUpperCase()} (${grp.length})</div>`;
+      html += grp.map(iss => `
+        <div style="display:flex;align-items:flex-start;gap:9px;padding:8px 11px;border-radius:8px;margin-bottom:4px;background:var(--bg3);border:1px solid var(--border);border-left:3px solid ${colors[iss.severity]}">
+          <span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;flex-shrink:0;min-width:54px;text-align:center;background:${colors[iss.severity]}20;color:${colors[iss.severity]}">${iss.severity.toUpperCase()}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:11px;color:var(--text);margin-bottom:2px;line-height:1.4">${iss.message}</div>
+            ${iss.fix ? `<div style="font-size:10px;color:var(--text3);font-style:italic">→ ${iss.fix}</div>` : ''}
+            <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--text4);margin-top:2px">${iss.code}${iss.station!=null?' · '+fmtSt(iss.station):''}</div>
+          </div>
+        </div>`).join('');
+    });
+  }
+
+  // Aggregate hydraulics issues if computed
+  if (_lastHydraulics && _lastHydraulics.segments) {
+    const segIssues = _lastHydraulics.segments.filter(s => s.status !== 'pass');
+    if (segIssues.length) {
+      html += `<div style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border)">THỦY LỰC MANNING (${segIssues.length})</div>`;
+      const sevColor = st => st==='fail' ? 'var(--red)' : 'var(--amber)';
+      const sevLabel = st => st==='fail' ? 'VI PHẠM' : 'CẢNH BÁO';
+      html += segIssues.map(s => `
+        <div style="display:flex;align-items:flex-start;gap:9px;padding:8px 11px;border-radius:8px;margin-bottom:4px;background:var(--bg3);border:1px solid var(--border);border-left:3px solid ${sevColor(s.status)}">
+          <span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;flex-shrink:0;min-width:54px;text-align:center;background:${sevColor(s.status)}20;color:${sevColor(s.status)}">${sevLabel(s.status)}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:11px;color:var(--text);margin-bottom:2px;line-height:1.4">${(s.issues||[]).join(' · ')||'Thủy lực không đạt'}</div>
+            <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--text4);margin-top:2px">HYD_${s.status.toUpperCase()} · ${fmtSt(s.from_station)}–${fmtSt(s.to_station)} · Q=${s.Q_full_lps} L/s · v=${s.v_full} m/s</div>
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  el.innerHTML = html;
+}
+
+// ── VOLUMES & BOQ (Phase 4.5) ──────────────────────────────────
+let earthworkData = null, boqData = null;
+
+async function runVolumes() {
+  if (!profileData) { showToast('Tải profile trước', 'error'); return; }
+  const diam = +(document.getElementById('vol-diam')?.value || 600);
+  const soil = document.getElementById('vol-soil')?.value || 'medium';
+  setStatus('loading', 'Tính khối lượng...');
+  try {
+    const r = await fetch(`${API}/api/generate-boq`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({profile: profileData, pipe_diameter_mm: diam, soil_type: soil,
+        project_meta: {project_name: 'InfraProfile AI – BOQ'}})
+    });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const d = await r.json();
+    earthworkData = d.earthwork; boqData = d.boq; boqData._segments = d.earthwork.segments || [];
+    renderEarthwork();
+    const t = boqData.totals;
+    setStatus('ok', `Đào: ${earthworkData.totals.cut_m3}m³ · BOQ: ${(t.grand_total/1000).toLocaleString()}k VND`);
+    showToast(`Tổng tiên lượng: ${(t.grand_total/1000/1000).toFixed(1)} tỷ VND`, 'success');
+  } catch(e) { setStatus('error', e.message); showToast(e.message, 'error'); }
+}
+
+function renderEarthwork() {
+  const el = document.getElementById('ew-panel');
+  if (!el || !earthworkData) return;
+  const t = earthworkData.totals, s = earthworkData.stats;
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 10px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:500;color:var(--teal)">${t.cut_m3.toLocaleString()}</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px">Đào (m³)</div></div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 10px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:500;color:var(--blue)">${t.fill_m3.toLocaleString()}</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px">Đắp (m³)</div></div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 10px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:500;color:var(--amber)">${t.net_excavation_m3.toLocaleString()}</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px">Đổ thải (m³)</div></div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 10px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:500;color:var(--teal)">${t.pipe_length_m}</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px">Ống (m)</div></div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 10px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:500;color:var(--teal)">${t.manhole_count}</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px">Hố ga</div></div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 10px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:500;color:var(--text2)">${s.avg_cover_m}</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px">H đào TB (m)</div></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table style="width:100%;font-size:10px;border-collapse:collapse;font-family:'JetBrains Mono',monospace">
+      <thead><tr>${['Từ','Đến','Dài (m)','H đào','R đáy','R mặt','V đào (m³)','V đắp (m³)'].map(h=>`<th style="background:var(--bg4);color:var(--text3);font-weight:500;padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border)">${h}</th>`).join('')}</tr></thead>
+      <tbody>${earthworkData.segments.map((s,i)=>`<tr style="background:${i%2?'var(--bg3)':'transparent'}">
+        <td style="padding:3px 7px;text-align:left;border-bottom:1px solid rgba(37,40,48,.4);font-size:9px">${s.from_label}</td>
+        <td style="padding:3px 7px;text-align:left;border-bottom:1px solid rgba(37,40,48,.4);font-size:9px">${s.to_label}</td>
+        ${[s.length_m.toFixed(1),s.depth_avg_m.toFixed(2),s.trench_w_bot.toFixed(2),s.trench_w_top.toFixed(2),s.cut_m3.toFixed(2),s.fill_m3.toFixed(2)].map(v=>`<td style="padding:3px 7px;text-align:right;border-bottom:1px solid rgba(37,40,48,.4)">${v}</td>`).join('')}
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+function renderBOQ() {
+  const el = document.getElementById('boq-panel');
+  if (!el || !boqData) return;
+  const t = boqData.totals, m = boqData.meta;
+  let html = `
+    <div style="font-size:11px;color:var(--text3);margin-bottom:10px">${m.project_name} · D${m.pipe_diameter_mm} · ${m.total_length_m.toFixed(0)}m · ${m.currency}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px">
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 10px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;color:var(--teal)">${(t.subtotal/1000).toLocaleString()} tr</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px">Trước VAT (VND)</div></div>
+      <div style="background:var(--bg3);border:1px solid var(--amber);border-radius:8px;padding:9px 10px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;color:var(--amber)">${(t.grand_total/1000).toLocaleString()} tr</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px">Tổng cộng có VAT</div></div>
+    </div>
+    <table style="width:100%;font-size:10px;border-collapse:collapse">
+      <thead><tr>${['STT','Mô tả công việc','ĐVT','K.Lượng','Đ.Giá(k₫)','Thành tiền(k₫)'].map(h=>`<th style="background:var(--bg4);color:var(--text3);font-weight:500;padding:5px 8px;text-align:${h==='Mô tả công việc'?'left':'right'};position:sticky;top:0;white-space:nowrap;border-bottom:1px solid var(--border)">${h}</th>`).join('')}</tr></thead><tbody>`;
+  boqData.items.forEach((it, i) => {
+    if (it._section) {
+      html += `<tr><td colspan="6" style="text-align:left;background:var(--purple-dim);color:var(--purple);font-weight:600;padding:6px 8px;font-family:'JetBrains Mono',monospace">${it.code}. ${it.description}</td></tr>`;
+    } else {
+      html += `<tr style="background:${i%2?'var(--bg3)':'transparent'}">
+        <td style="padding:3px 8px;color:var(--text3);border-bottom:1px solid rgba(37,40,48,.4)">${it.code}</td>
+        <td style="padding:3px 8px;text-align:left;border-bottom:1px solid rgba(37,40,48,.4);max-width:260px;white-space:normal;line-height:1.3">${it.description}</td>
+        <td style="padding:3px 8px;text-align:right;color:var(--text3);border-bottom:1px solid rgba(37,40,48,.4)">${it.unit}</td>
+        <td style="padding:3px 8px;text-align:right;border-bottom:1px solid rgba(37,40,48,.4)">${it.quantity.toLocaleString()}</td>
+        <td style="padding:3px 8px;text-align:right;border-bottom:1px solid rgba(37,40,48,.4)">${it.unit_rate.toLocaleString()}</td>
+        <td style="padding:3px 8px;text-align:right;color:var(--teal);border-bottom:1px solid rgba(37,40,48,.4)">${it.amount.toLocaleString()}</td>
+      </tr>`;
+    }
+  });
+  html += `<tr style="font-weight:700;border-top:2px solid var(--border)">
+    <td colspan="5" style="padding:6px 8px;text-align:right;color:var(--amber)">TỔNG CỘNG CÓ VAT:</td>
+    <td style="padding:6px 8px;text-align:right;color:var(--amber);font-size:12px">${t.grand_total.toLocaleString()}</td>
+  </tr></tbody></table>`;
+  el.innerHTML = html;
+}
+
+async function exportBOQExcel() {
+  if (!boqData) return showToast('Tính khối lượng trước', 'error');
+  setStatus('loading', 'Xuất BOQ Excel...');
+  try {
+    const r = await fetch(`${API}/api/export-boq-excel`, {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({boq: boqData})
+    });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const blob = await r.blob();
+    _dlFallback(blob, 'infraprofile_boq.xlsx');
+    setStatus('ok', 'BOQ Excel xuất xong'); showToast('BOQ Excel xuất thành công!', 'success');
+  } catch(e) { setStatus('error', e.message); showToast('Lỗi: ' + e.message, 'error'); }
+}
+
+// ── AUTH & PROJECTS (Phase 5) ──────────────────────────────────
+let authToken = localStorage.getItem('ip_auth_token') || null;
+let currentUser = null, currentProjectId = null, projectVersions = [];
+
+async function initAuth() {
+  if (!authToken) return;
+  try {
+    const r = await fetch(`${API}/api/auth/me`, {headers: {Authorization: `Bearer ${authToken}`}});
+    if (r.ok) { currentUser = await r.json(); updateUserBadge(); }
+    else { authToken = null; localStorage.removeItem('ip_auth_token'); }
+  } catch {}
+}
+
+function updateUserBadge() {
+  const badge = document.getElementById('auth-badge');
+  if (!badge) return;
+  if (currentUser) {
+    badge.textContent = (currentUser.full_name || currentUser.username)[0].toUpperCase();
+    badge.title = currentUser.username;
+    badge.style.background = 'var(--teal2)';
+  }
+}
+
+async function authLogin(username, password) {
+  const r = await fetch(`${API}/api/auth/login`, {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({username, password})
+  });
+  if (!r.ok) throw new Error((await r.json()).detail || 'Lỗi đăng nhập');
+  const d = await r.json();
+  authToken = d.token; currentUser = d.user;
+  localStorage.setItem('ip_auth_token', authToken);
+  updateUserBadge();
+  return d;
+}
+
+async function authRegister(username, email, password, fullName) {
+  const r = await fetch(`${API}/api/auth/register`, {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({username, email, password, full_name: fullName})
+  });
+  if (!r.ok) throw new Error((await r.json()).detail || 'Lỗi đăng ký');
+  return authLogin(username, password);
+}
+
+async function loadUserProjects() {
+  if (!authToken) return [];
+  const r = await fetch(`${API}/api/projects`, {headers: {Authorization: `Bearer ${authToken}`}});
+  if (!r.ok) return [];
+  return r.json();
+}
+
+async function createUserProject(name, description, projectType, tags) {
+  if (!authToken) throw new Error('Cần đăng nhập');
+  const r = await fetch(`${API}/api/projects`, {
+    method: 'POST', headers: {'Content-Type':'application/json', Authorization: `Bearer ${authToken}`},
+    body: JSON.stringify({name, description, project_type: projectType, tags})
+  });
+  if (!r.ok) throw new Error((await r.json()).detail);
+  return r.json();
+}
+
+async function saveProfileVersion(projectId, label, summary) {
+  if (!authToken || !profileData) return;
+  const r = await fetch(`${API}/api/projects/${projectId}/versions`, {
+    method: 'POST', headers: {'Content-Type':'application/json', Authorization: `Bearer ${authToken}`},
+    body: JSON.stringify({profile: profileData, settings: getSettings(), label, change_summary: summary})
+  });
+  if (!r.ok) throw new Error((await r.json()).detail);
+  return r.json();
+}
+
+async function getProjectVersions(projectId) {
+  if (!authToken) return [];
+  const r = await fetch(`${API}/api/projects/${projectId}/versions`, {headers: {Authorization: `Bearer ${authToken}`}});
+  if (!r.ok) return [];
+  return r.json();
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// PHASE 5.1: UNDO/REDO · PASTE TABLE · A/B COMPARE · MANHOLE · DRAINAGE
+// ══════════════════════════════════════════════════════════════════════════
+
+// ── UNDO / REDO ───────────────────────────────────────────────────────────
+const _history = { past: [], future: [], MAX: 40 };
+function _pushHistory(){
+  if(!profileData) return;
+  try {
+    const snap = JSON.stringify(profileData);
+    const top = _history.past[_history.past.length-1];
+    if(top === snap) return;
+    _history.past.push(snap);
+    if(_history.past.length > _history.MAX) _history.past.shift();
+    _history.future = [];
+  } catch(e){}
+}
+function _renderAll(){
+  if(!profileData) return;
+  try { renderKPIs(); } catch(e){}
+  try { renderDataTable(); } catch(e){}
+  try { renderStructures(''); } catch(e){}
+  try { if(typeof initCanvas==='function') initCanvas(); draw(); } catch(e){}
+  const sc = profileData.structures?.length || 0;
+  const sb = document.getElementById('structBadge'); if(sb) sb.textContent = sc;
+}
+function xUndo(){
+  if(_history.past.length < 2) return toast('Không có gì để hoàn tác','info');
+  const cur = _history.past.pop(); _history.future.push(cur);
+  profileData = JSON.parse(_history.past[_history.past.length-1]);
+  _renderAll(); toast('Đã hoàn tác','info');
+}
+function xRedo(){
+  if(!_history.future.length) return toast('Không có gì để làm lại','info');
+  const snap = _history.future.pop(); _history.past.push(snap);
+  profileData = JSON.parse(snap);
+  _renderAll(); toast('Đã làm lại','info');
+}
+// Wrap autosave to also push history
+(function(){
+  const orig = window.scheduleAutosave || scheduleAutosave;
+  window.scheduleAutosave = function(){ _pushHistory(); orig(); };
+})();
+
+// ── PASTE TABLE FROM EXCEL / CSV ──────────────────────────────────────────
+function xPasteTable(){
+  if(document.getElementById('_paste_modal')) return;
+  const m = document.createElement('div');
+  m.id = '_paste_modal';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10001;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
+  m.innerHTML = `
+    <div style="background:var(--bg2,#1a1a1a);color:var(--text,#eee);border-radius:12px;padding:18px;max-width:640px;width:90%;box-shadow:0 8px 30px rgba(0,0,0,.5)">
+      <h3 style="margin:0 0 8px;font-size:15px">📋 Dán bảng từ Excel</h3>
+      <div style="font-size:11px;color:var(--text3,#aaa);margin-bottom:10px">
+        Copy từ Excel (3-4 cột: <b>Lý trình · Cao độ đất · Cao độ TK · Ghi chú</b>) rồi paste vào ô dưới.<br>
+        Hỗ trợ định dạng lý trình: <code>150</code>, <code>0+150</code>, <code>Km0+150</code>.
+      </div>
+      <textarea id="_paste_txt" placeholder="0\t12.50\t10.80\n50\t12.30\t10.60\n..." style="width:100%;height:180px;background:var(--bg3,#111);color:var(--text,#eee);border:1px solid var(--border2,#444);border-radius:6px;padding:8px;font-family:monospace;font-size:11px"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+        <label style="font-size:11px"><input type="radio" name="_paste_mode" value="replace" checked> Thay thế</label>
+        <label style="font-size:11px"><input type="radio" name="_paste_mode" value="append"> Thêm vào</label>
+        <div style="flex:1"></div>
+        <button class="btn btn-sm" onclick="document.getElementById('_paste_modal').remove()">Hủy</button>
+        <button class="btn btn-sm" onclick="_applyPasteTable()" style="background:var(--teal,#18C99A);color:#000">Áp dụng</button>
+      </div>
+      <div id="_paste_preview" style="margin-top:8px;font-size:10px;color:var(--text3,#888)"></div>
+    </div>`;
+  document.body.appendChild(m);
+  const ta = document.getElementById('_paste_txt');
+  ta.focus();
+  ta.addEventListener('input', ()=>{
+    const rows = _parsePasteTable(ta.value);
+    document.getElementById('_paste_preview').textContent = rows.length
+      ? `Nhận diện ${rows.length} điểm — đầu: ${rows[0].station_label} · cuối: ${rows[rows.length-1].station_label}`
+      : '';
+  });
+  ta.addEventListener('keydown', e => { if(e.key==='Escape') m.remove(); });
+}
+function _parseStation(s){
+  if(s==null) return NaN;
+  const str = String(s).trim().replace(/^(Km|KM|km)?\s*/, '');
+  if(str.includes('+')){
+    const [a,b] = str.split('+');
+    return parseFloat(a)*1000 + parseFloat(b);
+  }
+  return parseFloat(str);
+}
+function _parsePasteTable(txt){
+  const lines = txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const rows = [];
+  for(const line of lines){
+    const cells = line.split(/[\t,;]+|\s+/).map(c=>c.trim()).filter(c=>c!=='');
+    if(cells.length < 2) continue;
+    const st = _parseStation(cells[0]);
+    if(isNaN(st)) continue;
+    const g = parseFloat(cells[1]);
+    if(isNaN(g)) continue;
+    const d = cells[2] ? parseFloat(cells[2]) : null;
+    const label = cells[0].trim();
+    rows.push({
+      station: st,
+      station_label: label.includes('+') ? label : (st >= 1000 ? `Km${Math.floor(st/1000)}+${(st%1000).toFixed(0).padStart(3,'0')}` : `0+${st.toFixed(0).padStart(3,'0')}`),
+      ground_elev: g,
+      design_elev: isNaN(d) ? null : d,
+      cover_depth: (isNaN(d)||d==null) ? null : +(g-d).toFixed(3),
+      note: cells[3] || undefined,
+    });
+  }
+  return rows;
+}
+function _applyPasteTable(){
+  const txt = document.getElementById('_paste_txt').value;
+  const mode = document.querySelector('input[name=_paste_mode]:checked')?.value || 'replace';
+  const rows = _parsePasteTable(txt);
+  if(!rows.length) return toast('Không nhận diện được điểm nào','error');
+  if(mode === 'replace' || !profileData){
+    profileData = {
+      points: rows, slopes: [], structures: [], crossings: [],
+      stats: _computeStatsFromPoints(rows),
+    };
+  } else {
+    profileData.points = [...(profileData.points||[]), ...rows].sort((a,b)=>a.station-b.station);
+    profileData.stats = _computeStatsFromPoints(profileData.points);
+  }
+  document.getElementById('_paste_modal').remove();
+  if(typeof showProfile === 'function') showProfile('excel', null);
+  else _renderAll();
+  scheduleAutosave();
+  toast(`Đã nạp ${rows.length} điểm`,'success');
+}
+function _computeStatsFromPoints(pts){
+  if(!pts?.length) return {};
+  const g = pts.map(p=>p.ground_elev).filter(v=>v!=null);
+  const d = pts.map(p=>p.design_elev).filter(v=>v!=null);
+  return {
+    point_count: pts.length,
+    total_length: +(pts[pts.length-1].station - pts[0].station).toFixed(3),
+    slope_count: Math.max(0, pts.length-1),
+    ground_min: g.length ? +Math.min(...g).toFixed(3) : 0,
+    ground_max: g.length ? +Math.max(...g).toFixed(3) : 0,
+    design_min: d.length ? +Math.min(...d).toFixed(3) : 0,
+    design_max: d.length ? +Math.max(...d).toFixed(3) : 0,
+  };
+}
+
+// ── PROFILE A/B COMPARE OVERLAY ───────────────────────────────────────────
+window._compareProfile = null;
+async function xLoadCompare(file){
+  if(!file) return;
+  if(!profileData) return toast('Tải trắc dọc chính trước','error');
+  try {
+    const txt = await file.text();
+    const data = JSON.parse(txt);
+    const prof = data.profile || data;
+    if(!prof.points?.length) throw new Error('Tệp không chứa điểm');
+    window._compareProfile = prof;
+    if(typeof initCanvas==='function') initCanvas();
+    if(typeof draw==='function') draw();
+    _renderCompareStats();
+    toast(`So sánh với ${prof.points.length} điểm`,'success');
+  } catch(e){ toast('Lỗi đọc tệp: '+e.message,'error'); }
+}
+function xClearCompare(){
+  window._compareProfile = null;
+  document.getElementById('_compare_stats')?.remove();
+  if(typeof draw==='function') draw();
+  toast('Đã tắt so sánh','info');
+}
+function _renderCompareStats(){
+  document.getElementById('_compare_stats')?.remove();
+  const cmp = window._compareProfile; if(!cmp) return;
+  const a = profileData.stats||{}, b = cmp.stats||_computeStatsFromPoints(cmp.points);
+  const dLen = (a.total_length||0) - (b.total_length||0);
+  const dPts = (a.point_count||0) - (b.point_count||0);
+  const dDmin = (a.design_min||0) - (b.design_min||0);
+  const dDmax = (a.design_max||0) - (b.design_max||0);
+  const fmt = x => (x>=0?'+':'') + x.toFixed(2);
+  const box = document.createElement('div');
+  box.id = '_compare_stats';
+  box.style.cssText = 'position:fixed;top:80px;right:16px;background:var(--bg2,#1a1a1a);color:var(--text,#eee);border:1px solid var(--border2,#444);border-radius:10px;padding:12px 14px;font-family:Inter,sans-serif;font-size:11px;z-index:9000;min-width:200px;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+  box.innerHTML = `
+    <div style="font-weight:600;margin-bottom:6px;color:var(--teal,#18C99A)">🔀 So sánh A/B</div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:3px 10px">
+      <span>Δ chiều dài</span><b>${fmt(dLen)}m</b>
+      <span>Δ số điểm</span><b>${fmt(dPts)}</b>
+      <span>Δ TK min</span><b>${fmt(dDmin)}m</b>
+      <span>Δ TK max</span><b>${fmt(dDmax)}m</b>
+    </div>
+    <button class="btn btn-sm" onclick="xClearCompare()" style="margin-top:8px;width:100%">✕ Tắt so sánh</button>`;
+  document.body.appendChild(box);
+}
+
+// ── MANHOLE ADVISOR ───────────────────────────────────────────────────────
+async function xManholeAdvisor(){
+  if(!profileData?.points?.length) return toast('Chưa có dữ liệu','error');
+  const dStr = prompt('Đường kính ống (mm):', '500');
+  if(dStr===null) return;
+  const D = parseFloat(dStr); if(isNaN(D)) return toast('D không hợp lệ','error');
+  setStatus('loading','Đang phân tích vị trí hố ga...');
+  try {
+    const r = await fetch(`${API}/api/manhole-advisor`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({profile: profileData, pipe_diameter_mm: D})
+    });
+    if(!r.ok) throw new Error((await r.json()).detail || 'HTTP '+r.status);
+    const d = await r.json();
+    _showManholeAdvice(d, D);
+    setStatus('ok', `Đề xuất ${d.stats.suggested_count} vị trí hố ga`);
+  } catch(e){ setStatus('error', e.message); toast('Lỗi: '+e.message,'error'); }
+}
+function _showManholeAdvice(d, D){
+  document.getElementById('_mh_panel')?.remove();
+  const m = document.createElement('div');
+  m.id = '_mh_panel';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10001;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
+  const sug = d.suggestions || [];
+  const rows = sug.map((s,i) => `
+    <tr style="background:${i%2?'var(--bg3,#222)':'transparent'}">
+      <td style="padding:5px 8px"><input type="checkbox" class="_mh_cb" data-i="${i}" ${s.priority==='high'?'checked':''}></td>
+      <td style="padding:5px 8px;color:var(--teal,#18C99A);font-weight:600">${s.station.toFixed(1)}</td>
+      <td style="padding:5px 8px">${s.reason}</td>
+      <td style="padding:5px 8px"><span style="background:${s.priority==='high'?'#b33':'#888'};color:#fff;padding:1px 6px;border-radius:4px;font-size:9px">${s.priority}</span></td>
+    </tr>`).join('');
+  m.innerHTML = `
+    <div style="background:var(--bg2,#1a1a1a);color:var(--text,#eee);border-radius:12px;padding:16px;max-width:720px;width:92%;max-height:82vh;overflow:auto">
+      <h3 style="margin:0 0 6px;font-size:15px">🕳️ Đề xuất vị trí hố ga (D${D}mm)</h3>
+      <div style="font-size:11px;color:var(--text3,#aaa);margin-bottom:10px">
+        Đã có: <b>${d.existing_manholes.length}</b> · Đề xuất thêm: <b>${d.stats.suggested_count}</b> · Khoảng cách tối đa: <b>${d.stats.max_spacing_m}m</b> (TCVN 7957)
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:11px">
+        <thead><tr style="background:var(--bg3,#222)"><th style="padding:6px 8px;text-align:left">✓</th><th style="padding:6px 8px;text-align:left">Lý trình</th><th style="padding:6px 8px;text-align:left">Lý do</th><th style="padding:6px 8px;text-align:left">Ưu tiên</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan=4 style="padding:16px;text-align:center;color:#888">Không có đề xuất mới</td></tr>'}</tbody>
+      </table>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-sm" onclick="document.getElementById('_mh_panel').remove()">Đóng</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-sm" onclick="_applyManholes(${JSON.stringify(sug).replace(/"/g,'&quot;')})" style="background:var(--teal,#18C99A);color:#000">Áp dụng vị trí đã chọn</button>
+      </div>
+    </div>`;
+  document.body.appendChild(m);
+}
+function _applyManholes(suggestions){
+  const selected = [...document.querySelectorAll('._mh_cb')]
+    .filter(cb => cb.checked)
+    .map(cb => suggestions[+cb.dataset.i]);
+  if(!selected.length){ document.getElementById('_mh_panel').remove(); return toast('Chưa chọn vị trí nào','info'); }
+  profileData.structures = profileData.structures || [];
+  const pts = profileData.points||[];
+  for(const s of selected){
+    // interpolate ground + design at station
+    const g = _interpolate(pts, s.station, 'ground_elev');
+    const d = _interpolate(pts, s.station, 'design_elev');
+    profileData.structures.push({
+      id: `MH-AUTO-${Math.round(s.station)}`,
+      type: 'MANHOLE',
+      station: s.station,
+      top_elev: g,
+      invert_elev: d,
+      _auto: true,
+      _reason: s.reason,
+    });
+  }
+  profileData.structures.sort((a,b)=>(a.station||0)-(b.station||0));
+  document.getElementById('_mh_panel').remove();
+  _renderAll();
+  scheduleAutosave();
+  toast(`Đã thêm ${selected.length} hố ga`,'success');
+}
+function _interpolate(pts, st, key){
+  if(!pts?.length) return null;
+  for(let i=0;i<pts.length-1;i++){
+    const a = pts[i], b = pts[i+1];
+    if(a.station <= st && st <= b.station){
+      const t = (st - a.station) / (b.station - a.station || 1);
+      const va = a[key], vb = b[key];
+      if(va==null || vb==null) return va ?? vb ?? null;
+      return +(va + (vb-va)*t).toFixed(3);
+    }
+  }
+  return pts[pts.length-1][key] ?? null;
+}
+
+// ── RAINFALL → FLOW → PIPE SIZER ──────────────────────────────────────────
+function xRainfallSizer(){
+  if(document.getElementById('_rain_modal')) return;
+  const m = document.createElement('div');
+  m.id = '_rain_modal';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10001;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
+  m.innerHTML = `
+    <div style="background:var(--bg2,#1a1a1a);color:var(--text,#eee);border-radius:12px;padding:18px;max-width:560px;width:92%;box-shadow:0 8px 30px rgba(0,0,0,.5)">
+      <h3 style="margin:0 0 6px;font-size:15px">🌧️ Tính dòng chảy mưa + chọn đường kính ống</h3>
+      <div style="font-size:11px;color:var(--text3,#aaa);margin-bottom:10px">
+        Công thức cường độ giới hạn: <b>Q = 2.78·C·i·A</b> (L/s), rồi Manning ngược để chọn D.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;font-size:12px">
+        <label>C (hệ số dòng chảy) <input id="_rn_C" value="0.7" type="number" step="0.05" min="0.1" max="1" style="width:100%;background:var(--bg3,#111);border:1px solid var(--border2,#444);color:var(--text,#eee);padding:5px;border-radius:4px"></label>
+        <label>i (mm/h cường độ mưa) <input id="_rn_I" value="150" type="number" step="10" style="width:100%;background:var(--bg3,#111);border:1px solid var(--border2,#444);color:var(--text,#eee);padding:5px;border-radius:4px"></label>
+        <label>A (ha diện tích lưu vực) <input id="_rn_A" value="5" type="number" step="0.5" style="width:100%;background:var(--bg3,#111);border:1px solid var(--border2,#444);color:var(--text,#eee);padding:5px;border-radius:4px"></label>
+        <label>Độ dốc S (‰) <input id="_rn_S" value="5" type="number" step="0.5" style="width:100%;background:var(--bg3,#111);border:1px solid var(--border2,#444);color:var(--text,#eee);padding:5px;border-radius:4px"></label>
+        <label>n Manning <input id="_rn_N" value="0.013" type="number" step="0.001" style="width:100%;background:var(--bg3,#111);border:1px solid var(--border2,#444);color:var(--text,#eee);padding:5px;border-radius:4px"></label>
+        <label>h/D max <input id="_rn_F" value="0.75" type="number" step="0.05" min="0.1" max="1" style="width:100%;background:var(--bg3,#111);border:1px solid var(--border2,#444);color:var(--text,#eee);padding:5px;border-radius:4px"></label>
+      </div>
+      <div id="_rn_out" style="margin-top:12px;font-size:11px;color:var(--text3,#aaa)">Nhập thông số rồi bấm Tính.</div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-sm" onclick="document.getElementById('_rain_modal').remove()">Đóng</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-sm" onclick="_runRainfall()" style="background:var(--teal,#18C99A);color:#000">Tính</button>
+      </div>
+    </div>`;
+  document.body.appendChild(m);
+}
+async function _runRainfall(){
+  const C = parseFloat(document.getElementById('_rn_C').value);
+  const i = parseFloat(document.getElementById('_rn_I').value);
+  const A = parseFloat(document.getElementById('_rn_A').value);
+  const S = parseFloat(document.getElementById('_rn_S').value);
+  const n = parseFloat(document.getElementById('_rn_N').value);
+  const f = parseFloat(document.getElementById('_rn_F').value);
+  if([C,i,A,S,n,f].some(isNaN)) return toast('Thiếu thông số','error');
+  try {
+    const r = await fetch(`${API}/api/drainage-flow`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({runoff_coefficient:C, rainfall_intensity_mm_per_hr:i, catchment_area_ha:A, slope_permille:S, manning_n:n, fill_ratio_max:f})
+    });
+    if(!r.ok) throw new Error((await r.json()).detail || 'HTTP '+r.status);
+    const d = await r.json();
+    const s = d.sizing, fl = d.flow;
+    const okColor = (ok)=> ok ? '#18C99A' : '#E96830';
+    document.getElementById('_rn_out').innerHTML = `
+      <div style="background:var(--bg3,#111);padding:10px;border-radius:6px">
+        <div style="margin-bottom:6px"><b>Lưu lượng thiết kế:</b> Q = <b style="color:var(--teal,#18C99A)">${fl.Q_L_s} L/s</b> (${fl.Q_m3_s} m³/s)</div>
+        <div style="margin-bottom:6px"><b>Đường kính liên tục cần:</b> ${s.required_diameter_continuous_mm} mm</div>
+        <div style="margin-bottom:6px"><b>→ Chọn chuẩn:</b> <b style="color:var(--teal,#18C99A);font-size:14px">D${s.recommended_diameter_mm}mm</b></div>
+        <div style="margin-bottom:6px;color:${okColor(s.check_velocity)}">Vận tốc (đầy): ${s.velocity_full_m_s} m/s ${s.check_velocity?'✓':'✗'}</div>
+        <div style="margin-bottom:6px;color:${okColor(s.check_fill)}">h/D thực: ${s.fill_ratio_actual} (max ${f}) ${s.check_fill?'✓':'✗'}</div>
+        <div style="font-size:10px;color:#aaa;margin-top:6px">${(s.notes||[]).join(' · ')}</div>
+      </div>`;
+  } catch(e){ toast('Lỗi: '+e.message,'error'); }
+}
+
+// ── KEYBOARD SHORTCUTS ADDITIONS ──────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && t.matches && t.matches('input,textarea,select')) return;
+  if (t && t.isContentEditable) return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); xUndo(); }
+  else if ((mod && e.shiftKey && e.key.toLowerCase() === 'z') || (mod && e.key.toLowerCase() === 'y')) { e.preventDefault(); xRedo(); }
+});
+
+// Expose globally for inline HTML onclick calls
+window.xUndo = xUndo; window.xRedo = xRedo;
+window.xPasteTable = xPasteTable; window._applyPasteTable = _applyPasteTable;
+window.xLoadCompare = xLoadCompare; window.xClearCompare = xClearCompare;
+window.xManholeAdvisor = xManholeAdvisor; window._applyManholes = _applyManholes;
+window.xRainfallSizer = xRainfallSizer; window._runRainfall = _runRainfall;
+window.runValidation = runValidation;
+window.renderValidation = renderValidation;
+window.runVolumes = runVolumes;
+window.renderEarthwork = renderEarthwork;
+window.renderBOQ = renderBOQ;
+window.exportBOQExcel = exportBOQExcel;
+window.initAuth = initAuth;
+window.authLogin = authLogin;
+window.authRegister = authRegister;
+window.loadUserProjects = loadUserProjects;
+window.createUserProject = createUserProject;
+window.saveProfileVersion = saveProfileVersion;
+
+// Init auth on page load
+window.addEventListener('load', initAuth);
+
+</script>
+</body>
+</html>

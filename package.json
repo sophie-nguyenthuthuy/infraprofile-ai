@@ -1,0 +1,60 @@
+{
+  "name": "infraprofile-ai",
+  "version": "5.1.0",
+  "description": "InfraProfile AI – Tự động dựng trắc dọc theo tuyến",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "build:linux": "electron-builder --linux",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:mac:arm": "electron-builder --mac --arm64",
+    "build:mac:x64": "electron-builder --mac --x64"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "ai.infraprofile.desktop",
+    "productName": "InfraProfile AI",
+    "copyright": "InfraProfile AI",
+    "asar": true,
+    "files": [
+      "main.js",
+      "preload.js",
+      "splash.html",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      { "from": "backend", "to": "backend", "filter": ["**/*", "!**/__pycache__/**", "!**/*.pyc"] },
+      { "from": "frontend", "to": "frontend", "filter": ["**/*"] },
+      { "from": "requirements.txt", "to": "requirements.txt" }
+    ],
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Engineering",
+      "icon": "assets/icon.png"
+    },
+    "win": {
+      "target": ["nsis"],
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "target": ["dmg"],
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.productivity"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "installerLanguages": ["vi_VN", "en_US"]
+    }
+  },
+  "keywords": ["infrastructure", "profile", "cad", "drainage", "civil-engineering"],
+  "author": "InfraProfile AI",
+  "license": "MIT"
+}

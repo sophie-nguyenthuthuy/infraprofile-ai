@@ -1,0 +1,40 @@
+# Node / Electron
+node_modules/
+dist/
+out/
+*.log
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Runtime / data
+backend/data/*.db
+backend/data/*.sqlite*
+backend/data/uploads/
+*.ipj.bak
+
+# Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Claude local state
+.claude/

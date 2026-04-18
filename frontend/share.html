@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>InfraProfile AI – Trắc dọc chia sẻ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#F3F1EA;color:#2C2C2A;font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;font-size:14px;min-height:100vh;padding:12px}
+.wrap{max-width:1100px;margin:0 auto}
+.hdr{background:#18C99A;color:#0B0C10;padding:14px 18px;border-radius:12px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.hdr h1{font-size:16px;font-weight:700}
+.hdr .sub{font-size:12px;opacity:.85;margin-top:2px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{font-size:13px;color:#534AB7;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:#F9F7F0;padding:10px;border-radius:8px;border-left:3px solid #18C99A}
+.stat .v{font-size:18px;font-weight:700;color:#1D9E75}
+.stat .l{font-size:11px;color:#666}
+canvas{width:100%;max-width:100%;background:#FAFAF6;border-radius:8px;display:block}
+.err{background:#FEE;color:#C00;padding:20px;text-align:center;border-radius:12px;margin-top:40px}
+.tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tbl th,.tbl td{padding:6px 8px;text-align:left;border-bottom:1px solid #EEE}
+.tbl th{background:#F1EFE8;font-weight:600;color:#534AB7;font-size:10px;text-transform:uppercase}
+.scroll{overflow-x:auto;max-height:300px;overflow-y:auto}
+.footer{text-align:center;color:#999;font-size:11px;padding:16px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600}
+.b-pass{background:#E1F5EE;color:#1D9E75}
+.b-warn{background:#FAEEDA;color:#BA7517}
+.b-fail{background:#FEE;color:#C00}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:#555;margin-top:8px}
+.legend .sw{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{background:#18C99A;color:#0B0C10;border:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.btn.sec{background:#fff;color:#534AB7;border:1px solid #D9D6CB}
+@media print{body{background:#fff;padding:0}.actions,.footer{display:none}.card{box-shadow:none;border:1px solid #E5E3DA;break-inside:avoid}.hdr{background:#f0f0f0!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.scroll{max-height:none;overflow:visible}}
+@media (max-width:600px){.hdr h1{font-size:14px}.stat .v{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hdr">
+  <div style="font-size:22px">📊</div>
+  <div>
+    <h1 id="title">Trắc dọc chia sẻ</h1>
+    <div class="sub" id="subtitle">Đang tải...</div>
+  </div>
+</div>
+<div id="root"></div>
+<div class="footer">Powered by <b>InfraProfile AI</b> · Chỉ xem · Không cần đăng nhập</div>
+</div>
+<script>
+const token = new URLSearchParams(location.search).get('t') || location.pathname.split('/').pop();
+const root = document.getElementById('root');
+
+async function load(){
+  try {
+    const r = await fetch('/api/share/' + token);
+    if (!r.ok) throw new Error('Link đã hết hạn hoặc không tồn tại');
+    const d = await r.json();
+    render(d);
+  } catch(e) {
+    root.innerHTML = `<div class="err"><h2>⚠ Không tải được</h2><p>${e.message}</p></div>`;
+  }
+}
+
+function render(d){
+  const p = d.profile;
+  const s = d.settings || {};
+  const stats = p.stats || {};
+  document.getElementById('title').textContent = d.title || 'Trắc dọc';
+  document.getElementById('subtitle').textContent =
+    `${stats.total_length||0}m · ${stats.point_count||0} điểm · ${p.slopes?.length||0} đoạn dốc · Lượt xem ${d.view_count||1}`;
+
+  root.innerHTML = `
+    <div class="card">
+      <h2>Thông số</h2>
+      <div class="stats">
+        <div class="stat"><div class="v">${stats.total_length||0}m</div><div class="l">Chiều dài</div></div>
+        <div class="stat"><div class="v">${stats.point_count||0}</div><div class="l">Số điểm</div></div>
+        <div class="stat"><div class="v">${stats.ground_min||'-'}</div><div class="l">Đất min (m)</div></div>
+        <div class="stat"><div class="v">${stats.ground_max||'-'}</div><div class="l">Đất max (m)</div></div>
+        <div class="stat"><div class="v">${stats.design_min||'-'}</div><div class="l">TK min (m)</div></div>
+        <div class="stat"><div class="v">${stats.design_max||'-'}</div><div class="l">TK max (m)</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Trắc dọc</h2>
+      <canvas id="cv" height="380"></canvas>
+      <div class="legend">
+        <span><span class="sw" style="background:#1D9E75"></span>Cao độ đất tự nhiên</span>
+        <span><span class="sw" style="background:#D85A30"></span>Cao độ thiết kế</span>
+        <span><span class="sw" style="background:#534AB7;height:2px;border-top:1px dashed #534AB7;background:transparent;border-color:#534AB7"></span>Độ dốc ‰</span>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="window.print()">🖨 In / Lưu PDF</button>
+        <button class="btn sec" onclick="navigator.clipboard.writeText(location.href);this.textContent='✓ Đã copy'">📋 Copy link</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Bảng số liệu (${p.points.length} điểm)</h2>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr><th>Lý trình</th><th>C.Đ đất</th><th>C.Đ TK</th><th>Chiều sâu</th></tr></thead>
+          <tbody>${p.points.map(pt=>`<tr>
+            <td>${pt.station_label||pt.station}</td>
+            <td>${pt.ground_elev?.toFixed?.(3)||'-'}</td>
+            <td>${pt.design_elev?.toFixed?.(3)||'-'}</td>
+            <td>${pt.cover_depth?.toFixed?.(3)||'-'}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+  drawProfile(p);
+}
+
+function drawProfile(p){
+  const cv = document.getElementById('cv');
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = 380;
+  cv.width = w*dpr; cv.height = h*dpr;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr,dpr);
+
+  const pts = p.points; if(!pts?.length) return;
+  const pad = {l:50,r:20,t:20,b:30};
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const s0 = pts[0].station, s1 = pts[pts.length-1].station, sr = s1-s0 || 1;
+  const all = pts.flatMap(p=>[p.ground_elev,p.design_elev].filter(v=>v!=null));
+  const e0 = Math.min(...all) - 0.3, e1 = Math.max(...all) + 0.5, er = e1-e0;
+  const X = st => pad.l + (st-s0)/sr*pw;
+  const Y = el => pad.t + ph - (el-e0)/er*ph;
+
+  // Grid
+  ctx.strokeStyle='#E5E3DA'; ctx.lineWidth=.5;
+  for(let i=0;i<=5;i++){const y=pad.t+i*ph/5; ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+    ctx.fillStyle='#888'; ctx.font='9px -apple-system'; ctx.fillText((e1-i*er/5).toFixed(2), 8, y+3);}
+
+  // Ground fill
+  ctx.fillStyle='#E1F5EE';
+  ctx.beginPath();
+  const g = pts.filter(p=>p.ground_elev!=null);
+  if(g.length){ ctx.moveTo(X(g[0].station), h-pad.b);
+    g.forEach(p=>ctx.lineTo(X(p.station), Y(p.ground_elev)));
+    ctx.lineTo(X(g[g.length-1].station), h-pad.b); ctx.fill();
+  }
+  // Ground line
+  ctx.strokeStyle='#1D9E75'; ctx.lineWidth=1.8; ctx.beginPath();
+  g.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](X(p.station),Y(p.ground_elev))); ctx.stroke();
+  // Design line
+  const d = pts.filter(p=>p.design_elev!=null);
+  ctx.strokeStyle='#D85A30'; ctx.lineWidth=2.5; ctx.beginPath();
+  d.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](X(p.station),Y(p.design_elev))); ctx.stroke();
+
+  // Slope callouts on design line
+  const slopes = p.slopes || [];
+  if (slopes.length) {
+    ctx.fillStyle = '#534AB7'; ctx.font = 'bold 9px -apple-system'; ctx.textAlign = 'center';
+    let lastX = -Infinity;
+    const minGap = 50;
+    slopes.forEach(sl => {
+      const sm = (sl.from_station + sl.to_station) / 2;
+      const x = X(sm);
+      if (x - lastX < minGap) return;
+      const di = d.find(p => p.station >= sl.from_station) || d[0];
+      const db = d.find(p => p.station >= sl.to_station) || d[d.length-1];
+      const yMid = (Y(di.design_elev) + Y(db.design_elev)) / 2 - 8;
+      const unit = sl.slope_unit === 'percent' ? '%' : '‰';
+      const txt = `${sl.slope_value?.toFixed?.(1) || sl.slope_value}${unit}`;
+      ctx.fillText(txt, x, yMid);
+      lastX = x;
+    });
+    ctx.textAlign = 'start';
+  }
+
+  // Stations axis — skip labels that would overlap
+  ctx.fillStyle='#666'; ctx.font='9px -apple-system'; ctx.textAlign='center';
+  let lastRight = -Infinity;
+  const gap = 6;
+  for(let i=0;i<pts.length;i++){
+    const pt = pts[i], x = X(pt.station);
+    const label = pt.station_label || pt.station.toFixed(0);
+    const tw = ctx.measureText(label).width;
+    const left = x - tw/2;
+    if (left < lastRight + gap) continue;
+    ctx.beginPath(); ctx.moveTo(x,h-pad.b); ctx.lineTo(x,h-pad.b+3); ctx.strokeStyle='#999'; ctx.stroke();
+    ctx.fillText(label, x, h-pad.b+14);
+    lastRight = left + tw;
+  }
+  ctx.textAlign='start';
+}
+load();
+</script>
+</body>
+</html>

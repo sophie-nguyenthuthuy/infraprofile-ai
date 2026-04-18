@@ -1,0 +1,13 @@
+fastapi>=0.111.0
+uvicorn>=0.29.0
+pandas>=2.0.0
+numpy>=1.24.0
+scipy>=1.10.0
+openpyxl>=3.1.0
+ezdxf>=1.1.0
+reportlab>=4.0.0
+Pillow>=10.0.0
+python-multipart>=0.0.9
+shapely>=2.0.0
+aiosqlite>=0.19.0
+xlrd>=2.0.0

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: transparent;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  display: flex; align-items: center; justify-content: center;
+  height: 100vh; overflow: hidden;
+}
+.card {
+  background: #13151B;
+  border: 1px solid #303542;
+  border-radius: 16px;
+  padding: 36px 40px;
+  width: 420px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0,0,0,.7);
+}
+.logo {
+  width: 56px; height: 56px;
+  background: #0F8F6E;
+  border-radius: 14px;
+  margin: 0 auto 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo svg { display: block; }
+h1 {
+  font-size: 22px; font-weight: 700;
+  color: #ECEAE2; margin-bottom: 4px; letter-spacing: -.01em;
+}
+.sub { font-size: 12px; color: #636068; margin-bottom: 28px; }
+.bar-track {
+  height: 3px; background: #21242E;
+  border-radius: 2px; overflow: hidden; margin-bottom: 16px;
+}
+.bar-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #18C99A, #0F8F6E);
+  border-radius: 2px;
+  animation: loading 3s ease-in-out forwards;
+}
+@keyframes loading {
+  0%   { width: 0% }
+  30%  { width: 40% }
+  60%  { width: 70% }
+  90%  { width: 90% }
+  100% { width: 95% }
+}
+#status {
+  font-size: 11px; color: #636068;
+  min-height: 16px; transition: color .2s;
+}
+.dots { display: inline-block; }
+.dots::after {
+  content: ''; animation: dots 1.2s steps(4,end) infinite;
+}
+@keyframes dots {
+  0%,100% { content: ''; }
+  25% { content: '.'; }
+  50% { content: '..'; }
+  75% { content: '...'; }
+}
+.version {
+  font-size: 10px; color: #3E3C42; margin-top: 20px;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <polyline points="2,20 7,12 12,16 17,8 26,11"
+        stroke="white" stroke-width="2.2" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="2" y1="23" x2="26" y2="23"
+        stroke="white" stroke-width="1.4" stroke-opacity=".4"/>
+    </svg>
+  </div>
+  <h1>InfraProfile AI</h1>
+  <div class="sub">Tự động dựng trắc dọc theo tuyến</div>
+  <div class="bar-track"><div class="bar-fill"></div></div>
+  <div id="status">Đang khởi động<span class="dots"></span></div>
+  <div class="version">v5.0 · Phase 1→5</div>
+</div>
+</body>
+</html>
